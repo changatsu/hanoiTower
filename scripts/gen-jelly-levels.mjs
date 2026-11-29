@@ -95,7 +95,7 @@ function build() {
     const [bw, bh] = pick(SIZES);
     if (bw > w || bh > h) { fail++; continue; }
     const b = { x: 0, y: 0, w: bw, h: bh, c: Math.floor(rnd() * k) };
-    if (rnd() < axis && !(bw === 1 && bh === 1)) b.axis = bw > bh ? "h" : bw < bh ? "v" : pick(["h", "v"]);
+    if (rnd() < axis && !(bw === 1 && bh === 1 && !cfg.axis1)) b.axis = bw > bh ? "h" : bw < bh ? "v" : pick(["h", "v"]);
     const ent = entries(level, state, b);
     if (!ent.length) { fail++; continue; }
     const at = pick(ent);

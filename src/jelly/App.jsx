@@ -14,7 +14,7 @@ export const COLORS = [
 const HINT =
   "ゼリーをドラッグしてすべらせ、ふちにある同じ色の出口から外へ出します。出口の幅に収まる大きさのゼリーだけが出られます。全部出すとクリア。⇆⇅のゼリーはその向きにしか動けません。同じゼリーを続けて動かすあいだは 1 手と数えます。";
 
-const STORE = "jelly-progress";
+const STORE = "jelly-progress-v2"; // ステージを並べ替えたので、前の記録とは分ける
 function loadProgress() {
   try {
     const v = JSON.parse(localStorage.getItem(STORE) || "{}");
