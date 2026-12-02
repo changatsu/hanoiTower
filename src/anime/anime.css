@@ -1,0 +1,596 @@
+:root {
+  --bg: #f6f3ee;
+  --panel: #ffffff;
+  --ink: #23212c;
+  --sub: #6d6878;
+  --line: #e4dfd6;
+  --accent: #e0517a;
+  --accent-ink: #ffffff;
+  --star: #f3a712;
+  --star-off: #d9d4cb;
+  --winter: #5b8fd6;
+  --spring: #e27fa6;
+  --summer: #2fae8f;
+  --autumn: #d9822b;
+  --shadow: 0 1px 3px rgba(30, 20, 40, 0.12);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16151f;
+    --panel: #22202f;
+    --ink: #ece9f3;
+    --sub: #a09bb0;
+    --line: #34314a;
+    --accent: #ff6b95;
+    --star-off: #4a4660;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Zen Kaku Gothic New", system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.al-app {
+  max-width: 900px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding-bottom: calc(72px + env(safe-area-inset-bottom));
+}
+
+.al-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: calc(14px + env(safe-area-inset-top)) 16px 8px;
+}
+.al-header h1 {
+  margin: 0;
+  font-family: "M PLUS Rounded 1c", sans-serif;
+  font-weight: 800;
+  font-size: 22px;
+  color: var(--accent);
+}
+.al-sub {
+  color: var(--sub);
+  font-size: 13px;
+}
+
+.al-main {
+  padding: 0 16px 16px;
+}
+
+/* 下のタブ */
+.al-tabs {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 10;
+}
+.al-tabs button {
+  flex: 1;
+  max-width: 180px;
+  border: 0;
+  background: none;
+  padding: 8px 0 10px;
+  font-size: 12px;
+  color: var(--sub);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+}
+.al-tabs button.on {
+  color: var(--accent);
+  font-weight: 700;
+}
+.al-tab-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* ボタン・入力 */
+.al-btn {
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  padding: 8px 16px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.al-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.al-btn-ghost {
+  background: transparent;
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.al-btn-done {
+  background: transparent;
+  color: var(--summer);
+  box-shadow: inset 0 0 0 1.5px var(--summer);
+}
+.al-btn-danger {
+  background: transparent;
+  color: #d64545;
+  box-shadow: inset 0 0 0 1.5px #d64545;
+  margin-top: 8px;
+}
+.al-btn-wide {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+}
+input,
+select,
+textarea {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  min-width: 0;
+  font-size: 16px; /* iOS のズームを防ぐ */
+}
+textarea {
+  width: 100%;
+  resize: vertical;
+}
+.al-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.al-row input {
+  flex: 1;
+}
+.al-note {
+  color: var(--sub);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.al-error,
+.al-msg {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.al-error {
+  color: #d64545;
+}
+.al-link {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 13px;
+}
+.al-h2 {
+  font-size: 16px;
+  margin: 20px 0 6px;
+}
+
+.al-empty {
+  text-align: center;
+  padding: 40px 12px;
+  color: var(--sub);
+  line-height: 1.7;
+}
+
+/* きろく */
+.al-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--panel);
+  border-radius: 14px;
+  padding: 10px 14px;
+  box-shadow: var(--shadow);
+  flex-wrap: wrap;
+}
+.al-summary b {
+  font-family: "M PLUS Rounded 1c", sans-serif;
+  font-size: 22px;
+  margin-right: 2px;
+}
+.al-summary select {
+  margin-left: auto;
+}
+.al-star-inline {
+  color: var(--star);
+}
+
+.al-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 80px;
+  margin: 14px 0 4px;
+}
+.al-bar {
+  flex: 1;
+  height: 100%;
+  border: 0;
+  background: none;
+  padding: 0 0 16px;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  cursor: pointer;
+}
+.al-bar:disabled {
+  cursor: default;
+}
+.al-bar-fill {
+  width: 100%;
+  background: var(--accent);
+  border-radius: 3px 3px 0 0;
+  opacity: 0.8;
+  min-height: 0;
+}
+.al-bar-label {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  color: var(--sub);
+}
+
+.al-year h2 {
+  font-family: "M PLUS Rounded 1c", sans-serif;
+  font-size: 22px;
+  margin: 22px 0 4px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  border-bottom: 2px solid var(--line);
+  padding-bottom: 4px;
+}
+.al-count {
+  font-size: 13px;
+  color: var(--sub);
+  font-family: "Zen Kaku Gothic New", sans-serif;
+}
+.al-season h3 {
+  font-size: 13px;
+  margin: 12px 0 6px;
+  display: inline-block;
+  color: #fff;
+  padding: 1px 10px;
+  border-radius: 999px;
+}
+.al-season-winter {
+  background: var(--winter);
+}
+.al-season-spring {
+  background: var(--spring);
+}
+.al-season-summer {
+  background: var(--summer);
+}
+.al-season-autumn {
+  background: var(--autumn);
+}
+
+.al-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+}
+.al-card {
+  position: relative;
+  border: 0;
+  padding: 0;
+  background: var(--panel);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  cursor: pointer;
+}
+.al-card .al-cover {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 0;
+}
+.al-card-title {
+  font-size: 12px;
+  line-height: 1.35;
+  padding: 6px 7px 2px;
+  font-weight: 700;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.al-card .al-stars {
+  padding: 0 7px 6px;
+}
+.al-card-memo {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  font-size: 12px;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 6px;
+  padding: 0 3px;
+}
+.al-rank-badge {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
+.al-cover {
+  display: block;
+  object-fit: cover;
+  background: var(--line);
+  border-radius: 8px;
+}
+.al-cover-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "M PLUS Rounded 1c", sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--sub);
+}
+.al-cover-sm {
+  width: 72px;
+  height: 46px;
+  flex: none;
+}
+.al-cover-xs {
+  width: 52px;
+  height: 34px;
+  flex: none;
+  font-size: 18px;
+}
+.al-cover-lg {
+  width: 140px;
+  height: 90px;
+  flex: none;
+}
+
+.al-stars span,
+.al-stars button {
+  color: var(--star-off);
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.al-stars .on {
+  color: var(--star);
+}
+.al-stars-sm {
+  font-size: 11px;
+  letter-spacing: -1px;
+}
+.al-stars-lg button {
+  font-size: 32px;
+  padding: 0 2px;
+  cursor: pointer;
+}
+
+/* さがす */
+.al-search input[type="search"] {
+  width: 100%;
+}
+.al-results {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.al-results li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.al-result-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.al-linklike {
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.al-result-title {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.al-result-meta {
+  font-size: 12px;
+  color: var(--sub);
+}
+
+/* ランキング */
+.al-ranklist {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+.al-ranklist li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.al-rank-no {
+  width: 32px;
+  text-align: center;
+  font-family: "M PLUS Rounded 1c", sans-serif;
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--accent);
+  flex: none;
+}
+.al-ranklist li:nth-child(-n + 3) .al-rank-no {
+  font-size: 22px;
+  color: var(--star);
+}
+.al-rank-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.al-rank-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.al-rank-ctrl {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+.al-rank-ctrl button {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  cursor: pointer;
+  font-size: 12px;
+}
+.al-rank-ctrl button:disabled {
+  opacity: 0.3;
+}
+
+/* 詳細 */
+.al-modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 8, 20, 0.5);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 20;
+}
+.al-modal {
+  position: relative;
+  background: var(--bg);
+  width: 100%;
+  max-width: 560px;
+  max-height: 92vh;
+  overflow-y: auto;
+  border-radius: 18px 18px 0 0;
+  padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+@media (min-width: 600px) {
+  .al-modal-bg {
+    align-items: center;
+  }
+  .al-modal {
+    border-radius: 18px;
+  }
+}
+.al-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  border: 0;
+  background: none;
+  font-size: 26px;
+  color: var(--sub);
+  cursor: pointer;
+}
+.al-detail-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding-right: 24px;
+}
+.al-detail-head h2 {
+  font-size: 17px;
+  margin: 0 0 4px;
+  line-height: 1.4;
+}
+.al-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.al-field > span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sub);
+}
+.al-field input[type="number"] {
+  width: 90px;
+  flex: none;
+}
+
+.al-settings section {
+  background: var(--panel);
+  border-radius: 14px;
+  padding: 4px 14px 14px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+@media (max-width: 420px) {
+  .al-detail-head {
+    flex-direction: column;
+  }
+  .al-cover-lg {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+}
