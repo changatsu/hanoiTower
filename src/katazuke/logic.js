@@ -13,7 +13,7 @@ export const S = 2;
 export const VISIBLE = 3; // 同時に並ぶカゴの数
 export const MAX_TRAY = 3; // 仮置き台の枠の上限（お助けで 1 枠ずつ増える）
 export const SWAPS = 1; // カゴ交換の回数
-export const SHAKES = 2; // 荷くずしの回数
+export const SHAKES = 1; // 荷くずしの回数
 
 export const CATEGORIES = [
   { id: "tool", name: "工具", color: "#f2a65a", light: "#ffe6cc", items: ["🔨", "🔧", "🪛", "🪚", "📏", "🔩"] },

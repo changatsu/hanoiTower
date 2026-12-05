@@ -20,7 +20,7 @@ import {
 import { isMuted, setMuted, sfx } from "./sound.js";
 
 const HINT =
-  "散らかったものをタップすると、同じカテゴリのカゴに入ります。合うカゴがないものと、上に何か載っている（暗い）ものは選べません。カゴがいっぱいになると次のカゴが出てくるので、どのカゴから埋めて、どの山から崩すか順番を考えよう。こまったらお助け：「仮置き」で仮置き台を 1 枠ずつ増やす（合うカゴが出たら自動で入る）、「カゴ交換」で次のカゴと入れかえる、「荷くずし」で上に載っているものをどける。お助けなしで ★3、2 回までで ★2。";
+  "散らかったものをタップすると、同じカテゴリのカゴに入ります。合うカゴがないものと、上に何か載っている（暗い）ものは選べません。カゴがいっぱいになると次のカゴが出てくるので、どのカゴから埋めて、どの山から崩すか順番を考えよう。こまったらお助け：「仮置き」で仮置き台を 1 枠ずつ増やす（合うカゴが出たら自動で入る）、「カゴ交換」で次のカゴと入れかえる、「荷くずし」（1 回）で上に載っているものをどける。お助けなしで ★3、2 回までで ★2。";
 
 const STORE = "katazuke-progress-v2"; // 難しさを見直したので、前の記録とは分ける
 function loadProgress() {
@@ -48,7 +48,7 @@ function fly(fromEl, toEl, emoji) {
   g.className = "flyer";
   g.textContent = emoji;
   const size = a.width;
-  Object.assign(g.style, { left: `${a.left}px`, top: `${a.top}px`, width: `${size}px`, height: `${size}px`, fontSize: `${size * 0.56}px` });
+  Object.assign(g.style, { left: `${a.left}px`, top: `${a.top}px`, width: `${size}px`, height: `${size}px`, fontSize: `${size * 0.78}px` });
   document.body.appendChild(g);
   const dx = b.left + b.width / 2 - (a.left + size / 2);
   const dy = b.top + b.height / 2 - (a.top + size / 2);
@@ -298,9 +298,7 @@ export default function App() {
                     height: S * unit,
                     zIndex: it.layer + 1,
                     "--rot": `${it.rot}deg`,
-                    "--bg": c.light,
-                    "--edge": c.color,
-                    fontSize: S * unit * 0.56,
+                    fontSize: S * unit * 0.78,
                   }}
                   aria-label={`${c.name}${free ? "" : "（下にある）"}`}
                   onClick={() => onItem(it.id)}
@@ -337,7 +335,6 @@ export default function App() {
                 key={k}
                 className={`tray-slot${locked ? " locked" : ""}`}
                 data-tray={k}
-                style={it ? { "--bg": catById[it.cat].light } : undefined}
               >
                 {it ? it.emoji : locked ? "🔒" : ""}
               </div>
