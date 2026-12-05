@@ -1,5 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import {
+  addSlot,
+  canPickAny,
   catById,
   createStage,
   H,
@@ -11,16 +13,16 @@ import {
   shakeOff,
   starsFor,
   swapBasket,
-  TRAY_CAP,
+  MAX_TRAY,
   VISIBLE,
   W,
 } from "./logic.js";
 import { isMuted, setMuted, sfx } from "./sound.js";
 
 const HINT =
-  "散らかったものをタップすると、同じカテゴリのカゴに入ります。合うカゴがないものは仮置き台へ（5 つまで）。カゴがいっぱいになると次のカゴが出てきて、仮置き台のものも自動で入ります。上に何か載っている（暗い）ものは選べません。こまったら「カゴ交換」で次のカゴと入れかえたり、「荷くずし」で上に載っているものをどけたりできます。お助けを使わずに片付けると ★3。";
+  "散らかったものをタップすると、同じカテゴリのカゴに入ります。合うカゴがないものと、上に何か載っている（暗い）ものは選べません。カゴがいっぱいになると次のカゴが出てくるので、どのカゴから埋めて、どの山から崩すか順番を考えよう。こまったらお助け：「仮置き」で仮置き台を 1 枠ずつ増やす（合うカゴが出たら自動で入る）、「カゴ交換」で次のカゴと入れかえる、「荷くずし」で上に載っているものをどける。お助けなしで ★3、2 回までで ★2。";
 
-const STORE = "katazuke-progress-v1";
+const STORE = "katazuke-progress-v2"; // 難しさを見直したので、前の記録とは分ける
 function loadProgress() {
   try {
     const v = JSON.parse(localStorage.getItem(STORE) || "{}");
@@ -78,6 +80,7 @@ export default function App() {
 
   const cleared = isCleared(st);
   const stuck = !cleared && isStuck(st);
+  const noMove = !cleared && !stuck && !canPickAny(st);
 
   const say = useCallback((msg) => {
     setToast(msg);
@@ -167,7 +170,9 @@ export default function App() {
     }
     if (r.result === "full") {
       sfx.blocked();
-      say("仮置き台がいっぱい！ お助けを使おう");
+      setShakeId(id);
+      setTimeout(() => setShakeId(-1), 300);
+      say(st.trayCap ? "入るカゴがなく、仮置き台もいっぱい" : "入るカゴがありません");
       return;
     }
     r.result === "basket" ? sfx.put() : sfx.tray();
@@ -185,6 +190,14 @@ export default function App() {
     setSt(r.state);
     setMode(null);
     finishIfCleared(r.state, no);
+  };
+
+  const onSlot = () => {
+    const ns = addSlot(st);
+    if (!ns) return;
+    sfx.swap();
+    setMode(null);
+    setSt(ns);
   };
 
   const toggleMode = (m) => {
@@ -241,6 +254,30 @@ export default function App() {
         </button>
       </div>
 
+      <div className="helpers">
+        <button
+          className="help-btn"
+          disabled={st.slots <= 0 || st.trayCap >= MAX_TRAY || cleared}
+          onClick={onSlot}
+        >
+          <span className="h-icon">📥</span>仮置き+1<span className="h-left">{st.slots}</span>
+        </button>
+        <button
+          className={`help-btn${mode === "swap" ? " active" : ""}`}
+          disabled={st.swaps <= 0 || !st.queue.length || cleared}
+          onClick={() => toggleMode("swap")}
+        >
+          <span className="h-icon">🔄</span>カゴ交換<span className="h-left">{st.swaps}</span>
+        </button>
+        <button
+          className={`help-btn${mode === "shake" ? " active" : ""}`}
+          disabled={st.shakes <= 0 || cleared}
+          onClick={() => toggleMode("shake")}
+        >
+          <span className="h-icon">🫳</span>荷くずし<span className="h-left">{st.shakes}</span>
+        </button>
+      </div>
+
       <div className="room-wrap" ref={boardWrapRef}>
         <div className={`room${mode ? ` mode-${mode}` : ""}`} style={{ width: boardW + 16, height: boardH + 16 }}>
           <div className="rug" />
@@ -274,7 +311,11 @@ export default function App() {
             })}
           </div>
           {showHint && <div className="hint">{HINT}</div>}
-          {toast && <div className="toast">{toast}</div>}
+          {toast ? (
+            <div className="toast">{toast}</div>
+          ) : noMove && !mode ? (
+            <div className="toast">入れられるものがない！ お助けを使おう</div>
+          ) : null}
           {mode && (
             <div className="mode-tip">
               {mode === "swap" ? "入れかえるカゴをタップ" : "どけたい、下にあるものをタップ"}
@@ -286,16 +327,33 @@ export default function App() {
 
       <div className="tray-row">
         <span className="tray-label">仮置き</span>
-        <div className={`tray${st.tray.length >= TRAY_CAP - 1 ? " warn" : ""}`}>
-          {Array.from({ length: TRAY_CAP }, (_, k) => {
+        <div className="tray">
+          {Array.from({ length: MAX_TRAY }, (_, k) => {
             const id = st.tray[k];
             const it = id !== undefined ? st.items[id] : null;
+            const locked = k >= st.trayCap;
             return (
-              <div key={k} className="tray-slot" data-tray={k} style={it ? { "--bg": catById[it.cat].light } : undefined}>
-                {it ? it.emoji : ""}
+              <div
+                key={k}
+                className={`tray-slot${locked ? " locked" : ""}`}
+                data-tray={k}
+                style={it ? { "--bg": catById[it.cat].light } : undefined}
+              >
+                {it ? it.emoji : locked ? "🔒" : ""}
               </div>
             );
           })}
+        </div>
+        <div className="next">
+          <span className="next-k">つぎのカゴ</span>
+          {next ? (
+            <span className="next-v">
+              {catById[next.cat].items[0]} {catById[next.cat].name}
+              <small>のこり{st.queue.length}</small>
+            </span>
+          ) : (
+            <span className="next-v muted">なし</span>
+          )}
         </div>
       </div>
 
@@ -335,34 +393,6 @@ export default function App() {
         })}
       </div>
 
-      <div className="helpers">
-        <div className="next">
-          <span className="next-k">つぎのカゴ</span>
-          {next ? (
-            <span className="next-v">
-              {catById[next.cat].items[0]} {catById[next.cat].name}
-              <small>のこり {st.queue.length}</small>
-            </span>
-          ) : (
-            <span className="next-v muted">なし</span>
-          )}
-        </div>
-        <button
-          className={`help-btn${mode === "swap" ? " active" : ""}`}
-          disabled={st.swaps <= 0 || !st.queue.length || cleared}
-          onClick={() => toggleMode("swap")}
-        >
-          <span className="h-icon">🔄</span>カゴ交換<span className="h-left">{st.swaps}</span>
-        </button>
-        <button
-          className={`help-btn${mode === "shake" ? " active" : ""}`}
-          disabled={st.shakes <= 0 || cleared}
-          onClick={() => toggleMode("shake")}
-        >
-          <span className="h-icon">🫳</span>荷くずし<span className="h-left">{st.shakes}</span>
-        </button>
-      </div>
-
       {cleared && (
         <div className="overlay">
           <div className="card">
@@ -388,7 +418,7 @@ export default function App() {
         <div className="overlay">
           <div className="card">
             <div className="card-title">片付けきれない…</div>
-            <p className="card-sub">仮置き台がいっぱいで、入れられるものがありません（のこり {remainingItems} 個）</p>
+            <p className="card-sub">入れられるものがなく、お助けも使い切りました（のこり {remainingItems} 個）</p>
             <div className="card-btns">
               <button className="primary" onClick={() => startStage(no)}>
                 やりなおす

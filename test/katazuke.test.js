@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  addSlot,
   createStage,
-  greedySolve,
+  MAX_TRAY,
   isFree,
   isCleared,
   isStuck,
@@ -10,7 +11,6 @@ import {
   shakeOff,
   swapBasket,
   starsFor,
-  TRAY_CAP,
   VISIBLE,
 } from "../src/katazuke/logic.js";
 
@@ -25,8 +25,23 @@ test("ステージは毎回同じで、ものの数はカゴの必要数の合�
   }
 });
 
-test("どのステージもお助けなしで片付けられる", () => {
-  for (let n = 1; n <= 40; n++) assert.ok(greedySolve(createStage(n)), `stage ${n}`);
+test("どのステージも、お助けなしで片付く順番がある", () => {
+  for (let n = 1; n <= 30; n++) {
+    const b = createStage(n, true);
+    let st = b.st;
+    for (const id of b.solution) {
+      const r = pickItem(st, id);
+      assert.equal(r.result, "basket", `stage ${n}`);
+      st = r.state;
+    }
+    assert.ok(isCleared(st), `stage ${n}`);
+  }
+});
+
+test("適当に取っていくと詰むことが多い（順番を考える必要がある）", () => {
+  let sum = 0;
+  for (let n = 1; n <= 20; n++) sum += createStage(n, true).rate;
+  assert.ok(sum / 20 < 0.3, `平均 ${sum / 20}`);
 });
 
 test("上に載っているものは選べない", () => {
@@ -36,32 +51,31 @@ test("上に載っているものは選べない", () => {
   assert.equal(pickItem(st, covered).result, "blocked");
 });
 
-test("合うカゴがなければ仮置き台へ、いっぱいなら入らない", () => {
+test("仮置き台は 0 枠から。お助けで 1 枠ずつ増え、合うカゴがないものはそこへ", () => {
   let st = createStage(8);
-  // カゴのカテゴリを、どのものとも合わないものにして試す
   st = { ...st, visible: st.visible.map((b) => ({ ...b, cat: "none" })) };
-  const free = st.items.map((_, i) => i).filter((i) => isFree(st.items, i));
-  for (let k = 0; k < TRAY_CAP; k++) {
-    const r = pickItem(st, free[k]);
+  const free = () => st.items.map((_, i) => i).filter((i) => isFree(st.items, i));
+  assert.equal(pickItem(st, free()[0]).result, "full");
+  for (let k = 0; k < MAX_TRAY; k++) {
+    st = addSlot(st);
+    const r = pickItem(st, free()[0]);
     assert.equal(r.result, "tray");
     st = r.state;
   }
-  assert.equal(st.tray.length, TRAY_CAP);
-  const more = st.items.map((_, i) => i).find((i) => isFree(st.items, i));
-  assert.equal(pickItem(st, more).result, "full");
+  assert.equal(addSlot(st), null);
+  assert.equal(st.used, MAX_TRAY);
+  assert.equal(pickItem(st, free()[0]).result, "full");
 });
 
-test("カゴがいっぱいになると次のカゴが出て、仮置き台のものが入る", () => {
-  let st = createStage(3);
-  const firstKey = st.visible[0].key;
-  // カゴ0 に合うものを必要数入れる（仮置き経由も含めて greedy に進める）
-  for (let step = 0; step < 200 && st.visible[0] && st.visible[0].key === firstKey; step++) {
-    const free = st.items.map((_, i) => i).filter((i) => isFree(st.items, i));
-    const fit = free.find((i) => st.items[i].cat === st.visible[0].cat);
-    st = pickItem(st, fit !== undefined ? fit : free[0]).state;
-    if (st.tray.length >= TRAY_CAP) break;
+test("カゴがいっぱいになると次のカゴが出る", () => {
+  const b = createStage(3, true);
+  let st = b.st;
+  const firstKeys = st.visible.map((x) => x.key);
+  for (const id of b.solution) {
+    st = pickItem(st, id).state;
+    if (st.visible.some((x, k) => x && x.key !== firstKeys[k])) break;
   }
-  assert.notEqual(st.visible[0]?.key, firstKey);
+  assert.ok(st.visible.some((x) => x && !firstKeys.includes(x.key)));
 });
 
 test("カゴ交換で次のカゴと入れかわり、前のカゴは後ろへ回る", () => {

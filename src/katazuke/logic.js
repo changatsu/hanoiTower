@@ -3,14 +3,17 @@
 // 盤面は W × H の「ます目（半マス）」でできていて、ものは S × S（= 2 × 2）の大きさ。
 // 位置を 1 ますずらして置けるので、ものは半分ずつ重なる。
 // 重なっているものは layer（高さ）が違い、上に重なっているものが残っているあいだは下のものを選べない。
+//
+// 合うカゴがないものは選べない（仮置き台は最初 0 枠で、お助けで 1 枠ずつ増やす）。
+// なので、どのカゴを先に埋めるか・どの山から崩すかの順番を考えないと詰む。
 
 export const W = 12;
 export const H = 14;
 export const S = 2;
 export const VISIBLE = 3; // 同時に並ぶカゴの数
-export const TRAY_CAP = 5; // 仮置き台の枠
-export const SWAPS = 2; // カゴ交換の回数
-export const SHAKES = 3; // 荷くずしの回数
+export const MAX_TRAY = 3; // 仮置き台の枠の上限（お助けで 1 枠ずつ増える）
+export const SWAPS = 1; // カゴ交換の回数
+export const SHAKES = 2; // 荷くずしの回数
 
 export const CATEGORIES = [
   { id: "tool", name: "工具", color: "#f2a65a", light: "#ffe6cc", items: ["🔨", "🔧", "🪛", "🪚", "📏", "🔩"] },
@@ -39,29 +42,39 @@ export function overlaps(a, b) {
   return Math.abs(a.x - b.x) < S && Math.abs(a.y - b.y) < S;
 }
 
-// ステージ番号ごとの難しさ
+// ステージ番号ごとの難しさ。ステージ 1 から、はじめの版のステージ 6 くらいの量にする
 export function stageParams(n) {
+  const k = n + 5;
   return {
-    cats: n <= 2 ? 3 : n <= 5 ? 4 : n <= 9 ? 5 : 6,
-    baskets: Math.min(5 + Math.floor(n * 0.6), 14),
-    needMax: 3 + Math.min(2, Math.floor(n / 4)),
-    maxLayer: Math.min(1 + Math.ceil(n / 3), 5),
-    jitter: Math.min(1 + Math.floor(n / 2), 8),
+    cats: k <= 9 ? 5 : 6,
+    baskets: Math.min(5 + Math.floor(k * 0.6), 14),
+    needMax: 3 + Math.min(2, Math.floor(k / 4)),
+    maxLayer: Math.min(3 + Math.floor(n / 3), 7),
+    piles: Math.max(3, 6 - Math.floor(n / 4)), // 山の数（少ないほど高く積もる）
+    // ランダムに取っていったときに最後まで片付く割合の目安（低いほど順番を考える必要がある）
+    target: Math.max(0.03, 0.2 - n * 0.02),
+    dig: Math.min(0.5 + n * 0.03, 0.85),
   };
 }
 
-// ものを散らかす：上に重なるほど layer が上がる
-function scatter(r, count, maxLayer) {
+// ものを散らかす：いくつかの山のまわりに積み上げる。上に重なるほど layer が上がる
+function scatter(r, count, p) {
+  const centers = Array.from({ length: p.piles }, () => ({
+    x: 1 + Math.floor(r() * (W - S - 1)),
+    y: 1 + Math.floor(r() * (H - S - 1)),
+  }));
   const items = [];
   for (let i = 0; i < count; i++) {
     let placed = null;
     for (let t = 0; t < 400 && !placed; t++) {
-      const x = Math.floor(r() * (W - S + 1));
-      const y = Math.floor(r() * (H - S + 1));
+      const c = centers[(i + t) % centers.length];
+      const spread = 2 + Math.floor(t / 60);
+      const x = Math.max(0, Math.min(W - S, c.x + Math.round((r() - 0.5) * 2 * spread)));
+      const y = Math.max(0, Math.min(H - S, c.y + Math.round((r() - 0.5) * 2 * spread)));
       if (items.some((o) => o.x === x && o.y === y)) continue; // 真上に重ねてまるごと隠さない
       let layer = 0;
       for (const o of items) if (overlaps(o, { x, y })) layer = Math.max(layer, o.layer + 1);
-      if (layer > maxLayer) continue;
+      if (layer > p.maxLayer) continue;
       placed = { x, y, layer };
     }
     if (!placed) return null;
@@ -76,21 +89,56 @@ export function isFree(items, i) {
   return !items.some((o, j) => j !== i && !o.gone && o.layer > it.layer && overlaps(o, it));
 }
 
+// 同じカテゴリのカゴが 2 つ並んだら、たくさん入っているほう（同じなら左）に入れる
+function basketIndex(vis, cat) {
+  let best = -1;
+  vis.forEach((b, k) => {
+    if (b && b.cat === cat && b.have < b.need && (best < 0 || b.have > vis[best].have)) best = k;
+  });
+  return best;
+}
+
 // カゴを 3 つ並べて順に埋めていったときの「入れる順番」を作る
 function fillOrder(r, baskets) {
   const vis = baskets.slice(0, VISIBLE).map((b) => ({ ...b, have: 0 }));
   let next = VISIBLE;
   const seq = [];
   while (vis.some(Boolean)) {
-    const open = vis.map((b, k) => (b ? k : -1)).filter((k) => k >= 0);
-    const k = pick(r, open);
-    seq.push(vis[k].cat);
-    vis[k].have++;
-    if (vis[k].have >= vis[k].need) {
-      vis[k] = next < baskets.length ? { ...baskets[next++], have: 0 } : null;
-    }
+    const cats = [...new Set(vis.filter(Boolean).map((b) => b.cat))];
+    const cat = pick(r, cats);
+    const k = basketIndex(vis, cat);
+    seq.push(cat);
+    vis[k] = { ...vis[k], have: vis[k].have + 1 };
+    if (vis[k].have >= vis[k].need) vis[k] = next < baskets.length ? { ...baskets[next++], have: 0 } : null;
   }
   return seq;
+}
+
+// 上に載っているものの一覧（位置が変わらないあいだの計算を速くする）
+function coverLists(items) {
+  return items.map((it) => items.filter((o) => o.id !== it.id && o.layer > it.layer && overlaps(o, it)).map((o) => o.id));
+}
+
+// 合うものの中からランダムに選び続けて、最後まで片付くか（お助け・仮置きなし）
+function randomPlay(items, baskets, covers, r) {
+  const gone = new Array(items.length).fill(false);
+  let vis = baskets.slice(0, VISIBLE).map((b) => ({ ...b, have: 0 }));
+  let next = VISIBLE;
+  for (let left = items.length; left > 0; left--) {
+    const cand = [];
+    for (let i = 0; i < items.length; i++) {
+      if (gone[i] || covers[i].some((j) => !gone[j])) continue;
+      if (basketIndex(vis, items[i].cat) >= 0) cand.push(i);
+    }
+    if (!cand.length) return false;
+    const i = pick(r, cand);
+    gone[i] = true;
+    const k = basketIndex(vis, items[i].cat);
+    vis = vis.slice();
+    vis[k] = { ...vis[k], have: vis[k].have + 1 };
+    if (vis[k].have >= vis[k].need) vis[k] = next < baskets.length ? { ...baskets[next++], have: 0 } : null;
+  }
+  return true;
 }
 
 function buildStage(n, seed) {
@@ -105,42 +153,67 @@ function buildStage(n, seed) {
     baskets.push({ key: i, cat, need: 3 + Math.floor(r() * (p.needMax - 2)) });
   }
   const total = baskets.reduce((s, b) => s + b.need, 0);
-  const pos = scatter(r, total, p.maxLayer);
+  const pos = scatter(r, total, p);
   if (!pos) return null;
   const items = pos.map((q, i) => ({ id: i, ...q, rot: Math.round((r() - 0.5) * 24), cat: null, emoji: "", gone: false }));
 
-  // 上から順にとっていく順番に、カゴを埋める順番のカテゴリを割り当てる（少しだけ順番を崩す）
+  // 上から順にとっていく順番に、カゴを埋める順番のカテゴリを割り当てる → この順番なら必ず片付く
   const seq = fillOrder(r, baskets);
-  for (let k = 0; k < seq.length; k++) {
-    const j = Math.min(seq.length - 1, k + Math.floor(r() * (p.jitter + 1)));
-    [seq[k], seq[j]] = [seq[j], seq[k]];
-  }
   const work = items.map((it) => ({ ...it }));
+  const solution = [];
+  let prevFree = new Set();
   for (let k = 0; k < seq.length; k++) {
     const free = work.map((_, i) => i).filter((i) => isFree(work, i));
-    const i = pick(r, free);
+    // 直前に取ったもので出てきた下のものを続けて取りやすくする → 山を掘る順番に意味ができる
+    const fresh = free.filter((i) => !prevFree.has(i));
+    const i = fresh.length && r() < p.dig ? pick(r, fresh) : pick(r, free);
+    prevFree = new Set(free);
     work[i].gone = true;
     items[i].cat = seq[k];
     items[i].emoji = pick(r, catById[seq[k]].items);
+    solution.push(i);
   }
   return {
-    items,
-    visible: baskets.slice(0, VISIBLE).map((b) => ({ ...b, have: 0 })),
-    queue: baskets.slice(VISIBLE).map((b) => ({ ...b, have: 0 })),
-    tray: [],
-    swaps: SWAPS,
-    shakes: SHAKES,
-    used: 0,
+    st: {
+      items,
+      visible: baskets.slice(0, VISIBLE).map((b) => ({ ...b, have: 0 })),
+      queue: baskets.slice(VISIBLE).map((b) => ({ ...b, have: 0 })),
+      tray: [],
+      trayCap: 0,
+      slots: MAX_TRAY,
+      swaps: SWAPS,
+      shakes: SHAKES,
+      used: 0,
+    },
+    baskets,
+    solution,
   };
 }
 
-// ステージを作る。お助けなしでも解けることを確かめ、だめなら種を変えて作り直す
-export function createStage(n) {
-  for (let t = 0; t < 50; t++) {
-    const st = buildStage(n, n * 7919 + 13 + t * 104729);
-    if (st && greedySolve(st)) return st;
+const TRIALS = 40;
+export function randomSuccessRate(built, seed = 1) {
+  const covers = coverLists(built.st.items);
+  const r = rng(seed);
+  let ok = 0;
+  for (let t = 0; t < TRIALS; t++) if (randomPlay(built.st.items, built.baskets, covers, r)) ok++;
+  return ok / TRIALS;
+}
+
+// ステージを作る。候補をいくつか作り、ランダムに取ると片付く割合が目安に近いものを選ぶ
+export function createStage(n, withInfo = false) {
+  const p = stageParams(n);
+  let best = null;
+  for (let t = 0; t < 40; t++) {
+    const b = buildStage(n, n * 7919 + 13 + t * 104729);
+    if (!b) continue;
+    const rate = randomSuccessRate(b);
+    if (rate >= 0.95) continue; // どう取っても片付く面は使わない
+    const score = Math.abs(rate - p.target);
+    if (!best || score < best.score) best = { ...b, rate, score };
+    if (score < 0.03) break;
   }
-  return buildStage(n, n * 7919 + 13);
+  if (!best) best = { ...buildStage(n, n * 7919 + 13), rate: 1 };
+  return withInfo ? best : best.st;
 }
 
 // 仮置き台のものを、合うカゴへ移す。カゴがいっぱいになったら次のカゴを出す
@@ -175,19 +248,15 @@ function clone(st) {
 }
 
 export function basketFor(st, cat) {
-  let best = -1;
-  st.visible.forEach((b, k) => {
-    if (b && b.cat === cat && b.have < b.need && (best < 0 || b.have > st.visible[best].have)) best = k;
-  });
-  return best;
+  return basketIndex(st.visible, cat);
 }
 
-// ものをタップしたとき。result: basket / tray / full / blocked
+// ものをタップしたとき。result: basket / tray / full（入る所がない） / blocked（上に載っている）
 export function pickItem(st, id) {
   if (!isFree(st.items, id)) return { state: st, result: "blocked", events: [] };
   const it = st.items[id];
   const k = basketFor(st, it.cat);
-  if (k < 0 && st.tray.length >= TRAY_CAP) return { state: st, result: "full", events: [] };
+  if (k < 0 && st.tray.length >= st.trayCap) return { state: st, result: "full", events: [] };
   const ns = clone(st);
   ns.items[id] = { ...it, gone: true };
   const events = [];
@@ -200,6 +269,12 @@ export function pickItem(st, id) {
   }
   settle(ns, events);
   return { state: ns, result: k >= 0 ? "basket" : "tray", events };
+}
+
+// 仮置き台を 1 枠ふやす
+export function addSlot(st) {
+  if (st.slots <= 0 || st.trayCap >= MAX_TRAY) return null;
+  return { ...clone(st), trayCap: st.trayCap + 1, slots: st.slots - 1, used: st.used + 1 };
 }
 
 // カゴ交換：選んだカゴを次に控えているカゴと入れかえる（入れたものはそのまま後ろへ回る）
@@ -241,7 +316,7 @@ export function shakeOff(st, id) {
     if (!best) continue;
     let layer = 0;
     for (const o of others) if (overlaps(o, best)) layer = Math.max(layer, o.layer + 1);
-    ns.items[c.id] = { ...c, x: best.x, y: best.y, layer, rot: c.rot };
+    ns.items[c.id] = { ...c, x: best.x, y: best.y, layer };
   }
   ns.shakes--;
   ns.used++;
@@ -256,10 +331,15 @@ export function freeIds(st) {
   return st.items.map((_, i) => i).filter((i) => isFree(st.items, i));
 }
 
-// 打つ手がない：仮置きがいっぱいで、カゴに入れられるものがなく、お助けも使えない
+// 選べるもの（上に何もなく、合うカゴか仮置きの空きがある）があるか
+export function canPickAny(st) {
+  return freeIds(st).some((i) => basketFor(st, st.items[i].cat) >= 0 || st.tray.length < st.trayCap);
+}
+
+// 打つ手がない：選べるものがなく、お助けも使えない
 export function isStuck(st) {
-  if (isCleared(st) || st.tray.length < TRAY_CAP) return false;
-  if (freeIds(st).some((i) => basketFor(st, st.items[i].cat) >= 0)) return false;
+  if (isCleared(st) || canPickAny(st)) return false;
+  if (st.slots > 0 && st.trayCap < MAX_TRAY) return false;
   if (st.shakes > 0 && st.items.some((it, i) => !it.gone && !isFree(st.items, i))) return false;
   if (st.swaps > 0 && st.queue.length) return false;
   return true;
@@ -267,27 +347,4 @@ export function isStuck(st) {
 
 export function starsFor(used) {
   return used === 0 ? 3 : used <= 2 ? 2 : 1;
-}
-
-// お助けを使わずに素直に片付けて、最後まで行けるか（ステージ作りの確認用）
-export function greedySolve(start) {
-  let st = start;
-  for (let step = 0; step < 1000; step++) {
-    if (isCleared(st)) return true;
-    const free = freeIds(st);
-    const fit = free.find((i) => basketFor(st, st.items[i].cat) >= 0);
-    if (fit !== undefined) {
-      st = pickItem(st, fit).state;
-      continue;
-    }
-    if (st.tray.length >= TRAY_CAP || !free.length) return false;
-    // 次に出てくるカゴのカテゴリを優先して仮置きする
-    const rank = (cat) => {
-      const q = st.queue.findIndex((b) => b.cat === cat);
-      return q < 0 ? 99 : q;
-    };
-    free.sort((a, b) => rank(st.items[a].cat) - rank(st.items[b].cat));
-    st = pickItem(st, free[0]).state;
-  }
-  return false;
 }

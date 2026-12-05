@@ -219,19 +219,19 @@ h1 {
 }
 .tray-label { font-size: 12px; font-weight: 700; color: var(--muted); writing-mode: vertical-rl; letter-spacing: 2px; }
 .tray {
-  flex: 1;
+  flex: 1.3;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 6px;
   padding: 6px;
   border-radius: 12px;
   background: #e9d6bd;
   box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.08);
 }
-.tray.warn { background: #f3c9b4; }
+.tray-slot.locked { background: rgba(0, 0, 0, 0.06); font-size: 14px; opacity: 0.6; }
 .tray-slot {
   aspect-ratio: 1;
-  max-height: 46px;
+  max-height: 44px;
   border-radius: 10px;
   background: var(--bg, rgba(255, 255, 255, 0.45));
   display: flex;
@@ -322,10 +322,12 @@ h1 {
 .helpers {
   margin-top: 8px;
   display: grid;
-  grid-template-columns: 1.1fr 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
 .next {
+  flex: 1;
+  align-self: stretch;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -341,7 +343,7 @@ h1 {
 .next-v.muted { color: var(--muted); }
 .help-btn {
   position: relative;
-  height: 48px;
+  height: 42px;
   border: none;
   border-radius: 12px;
   background: #fffaf2;
@@ -410,5 +412,5 @@ h1 {
 
 @media (max-height: 700px) {
   .basket { height: 70px; }
-  .help-btn { height: 42px; }
+  .help-btn { height: 38px; }
 }
