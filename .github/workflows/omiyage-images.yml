@@ -1,0 +1,48 @@
+name: おみやげの画像を集める
+
+# Wikipedia と楽天市場 API からおみやげの画像 URL を集め、src/omiyage/images.json を更新してコミットする
+on:
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: "全部取り直す（ブランチへの push では毎回取り直す）"
+        type: boolean
+        default: false
+  push:
+    branches: ["claude/**"]
+    paths:
+      - "scripts/fetch-omiyage-images.mjs"
+      - "src/omiyage/data.js"
+      - ".github/workflows/omiyage-images.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: omiyage-images-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 画像を集める
+        env:
+          RAKUTEN_APP_ID: ${{ secrets.RAKUTEN_APP_ID }}
+          RAKUTEN_ACCESS_KEY: ${{ secrets.RAKUTEN_ACCESS_KEY }}
+        run: node scripts/fetch-omiyage-images.mjs ${{ (github.event_name == 'push' || inputs.refresh) && '--refresh' || '' }}
+      - name: 変わっていたらコミットする
+        run: |
+          git add -A src/omiyage/images.json public/omiyage/img
+          if git diff --cached --quiet; then
+            echo "変更なし"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "おみやげティア表：画像の URL を更新"
+          git push
