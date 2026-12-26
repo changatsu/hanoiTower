@@ -1106,15 +1106,6 @@
     "title": "バター餅",
     "file": "img/5-4.jpg"
   },
-  "s5-2": {
-    "name": "金萬",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Kinsei_manju.JPG/250px-Kinsei_manju.JPG?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "source": "wikipedia",
-    "link": "https://commons.wikimedia.org/wiki/File:Kinsei_manju.JPG",
-    "credit": "Nissy-KITAQ / CC BY-SA 3.0",
-    "title": "都まんじゅう",
-    "file": "img/s5-2.jpg"
-  },
   "s5-4": {
     "name": "さなづら",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Sanadura.jpg/250px-Sanadura.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -1457,15 +1448,6 @@
     "title": "糸切餅",
     "file": "img/25-4.jpg"
   },
-  "s25-3": {
-    "name": "でっち羊羹",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Youkan_002.jpg/250px-Youkan_002.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "source": "wikipedia",
-    "link": "https://commons.wikimedia.org/wiki/File:Youkan_002.jpg",
-    "credit": "Ocdp / CC0",
-    "title": "羊羹",
-    "file": "img/18-4.jpg"
-  },
   "s25-4": {
     "name": "うばがもち",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Ubagamochi_001.jpg/250px-Ubagamochi_001.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -1492,15 +1474,6 @@
     "credit": "毒島みるく / CC0",
     "title": "阿闍梨餅",
     "file": "img/26-2.jpg"
-  },
-  "s26-4": {
-    "name": "そばぼうろ",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Marub%C5%8Dro.jpg/250px-Marub%C5%8Dro.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "source": "wikipedia",
-    "link": "https://commons.wikimedia.org/wiki/File:Marub%C5%8Dro.jpg",
-    "credit": "Captain76 / Public domain",
-    "title": "ボーロ",
-    "file": "img/41-4.jpg"
   },
   "s27-3": {
     "name": "岩おこし",
@@ -1544,7 +1517,8 @@
     "source": "wikipedia",
     "link": "https://commons.wikimedia.org/wiki/File:Tochinomi-marron.JPG",
     "credit": "Tatsundo h / CC BY-SA 3.0",
-    "title": "栃餅"
+    "title": "栃餅",
+    "file": "img/s31-4.jpg"
   },
   "s32-2": {
     "name": "若草",
@@ -1561,7 +1535,8 @@
     "source": "wikipedia",
     "link": "https://commons.wikimedia.org/wiki/File:Genjimaki.jpg",
     "credit": "Ananda / Public domain",
-    "title": "源氏巻"
+    "title": "源氏巻",
+    "file": "img/s32-4.jpg"
   },
   "s33-2": {
     "name": "大手まんぢゅう",
@@ -1587,7 +1562,8 @@
     "source": "wikipedia",
     "link": "https://commons.wikimedia.org/wiki/File:%E5%BA%83%E5%B3%B6%E5%B8%82%E4%BA%80%E5%B1%8B%E3%81%AE%E5%B7%9D%E9%80%9A%E3%82%8A%E9%A4%85.jpg",
     "credit": "Yoshi Canopus / CC0",
-    "title": "川通り餅"
+    "title": "川通り餅",
+    "file": "img/s34-3.jpg"
   },
   "s36-1": {
     "name": "和三盆",
@@ -1598,22 +1574,14 @@
     "title": "和三盆",
     "file": "img/36-3.jpg"
   },
-  "s36-2": {
-    "name": "金長まんじゅう",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Kincho-mangyu1.jpg/250px-Kincho-mangyu1.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "source": "wikipedia",
-    "link": "https://commons.wikimedia.org/wiki/File:Kincho-mangyu1.jpg",
-    "credit": "Sorrysorry / Public domain",
-    "title": "ハレルヤ (製菓業)",
-    "file": "img/s36-2.jpg"
-  },
   "s36-3": {
     "name": "滝の焼餅",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Takinoyakimoti.jpg/250px-Takinoyakimoti.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "source": "wikipedia",
     "link": "https://commons.wikimedia.org/wiki/File:Takinoyakimoti.jpg",
     "credit": "Sorrysorry / Public domain",
-    "title": "滝の焼餅"
+    "title": "滝の焼餅",
+    "file": "img/s36-3.jpg"
   },
   "s37-1": {
     "name": "名物かまど",
@@ -1639,7 +1607,8 @@
     "source": "wikipedia",
     "link": "https://commons.wikimedia.org/wiki/File:Kyu-Man.jpg",
     "credit": "日本語版ウィキペディアのBakkaiさん / CC BY-SA 3.0",
-    "title": "灸まん"
+    "title": "灸まん",
+    "file": "img/s37-3.jpg"
   },
   "s38-2": {
     "name": "坊っちゃん団子",
@@ -1656,7 +1625,8 @@
     "source": "wikipedia",
     "link": "https://commons.wikimedia.org/wiki/File:Poeme_Sweets_Park_20240712.jpg",
     "credit": "CT-May / CC0",
-    "title": "母恵夢"
+    "title": "母恵夢",
+    "file": "img/s38-3.jpg"
   },
   "s38-4": {
     "name": "山田屋まんじゅう",
@@ -1664,7 +1634,8 @@
     "source": "wikipedia",
     "link": "https://commons.wikimedia.org/wiki/File:Yamadaya_Manju_20240513.jpg",
     "credit": "CT-May / CC0",
-    "title": "山田屋"
+    "title": "山田屋",
+    "file": "img/s38-4.jpg"
   },
   "s39-1": {
     "name": "芋けんぴ",
@@ -1726,7 +1697,8 @@
     "source": "wikipedia",
     "link": "https://commons.wikimedia.org/wiki/File:Shoro_Manju.jpg",
     "credit": "日本語版ウィキペディアのMuyoさん / CC BY-SA 3.0",
-    "title": "松露饅頭"
+    "title": "松露饅頭",
+    "file": "img/s41-4.jpg"
   },
   "s42-1": {
     "name": "カステラ",
@@ -1752,7 +1724,8 @@
     "source": "wikipedia",
     "link": "https://commons.wikimedia.org/wiki/File:%E9%BA%BB%E8%8A%B1.jpg",
     "credit": "瓜蛋 / CC BY-SA 2.0",
-    "title": "麻花"
+    "title": "麻花",
+    "file": "img/s42-4.jpg"
   },
   "s43-2": {
     "name": "いきなり団子",
@@ -1769,7 +1742,8 @@
     "source": "wikipedia",
     "link": "https://commons.wikimedia.org/wiki/File:Chosen_Ame.JPG",
     "credit": "Nissy-KITAQ / CC BY-SA 3.0",
-    "title": "朝鮮飴"
+    "title": "朝鮮飴",
+    "file": "img/s43-4.jpg"
   },
   "s44-1": {
     "name": "ざびえる",
@@ -1786,7 +1760,8 @@
     "source": "wikipedia",
     "link": "https://commons.wikimedia.org/wiki/File:Usuki_senbei.JPG",
     "credit": "Hhaithait / CC BY-SA 3.0",
-    "title": "臼杵煎餅"
+    "title": "臼杵煎餅",
+    "file": "img/s44-4.jpg"
   },
   "s45-2": {
     "name": "チーズ饅頭",
@@ -1824,22 +1799,14 @@
     "title": "白くま",
     "file": "img/46-3.jpg"
   },
-  "s46-3": {
-    "name": "げたんは",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Kyushu-Kurobo_01.JPG/250px-Kyushu-Kurobo_01.JPG?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "source": "wikipedia",
-    "link": "https://commons.wikimedia.org/wiki/File:Kyushu-Kurobo_01.JPG",
-    "credit": "Tak1701d / Public domain",
-    "title": "黒棒",
-    "file": "img/s46-3.jpg"
-  },
   "s46-4": {
     "name": "ボンタンアメ",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Bontan-ame.jpg/250px-Bontan-ame.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "source": "wikipedia",
     "link": "https://commons.wikimedia.org/wiki/File:Bontan-ame.jpg",
     "credit": "毒島みるく / CC0",
-    "title": "ボンタンアメ"
+    "title": "ボンタンアメ",
+    "file": "img/s46-4.jpg"
   },
   "s47-1": {
     "name": "ちんすこう",
@@ -1865,6 +1832,7 @@
     "source": "wikipedia",
     "link": "https://commons.wikimedia.org/wiki/File:Konpen_1.JPG",
     "credit": "Nissy-KITAQ / CC BY-SA 3.0",
-    "title": "クンペン"
+    "title": "クンペン",
+    "file": "img/s47-4.jpg"
   }
 }
