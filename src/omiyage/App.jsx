@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PREFS, REGIONS, ITEMS } from "./data.js";
+import FETCHED from "./images.json";
 import { TIERS, HOLD, POOL, emptyBoard, moveItem, zoneOf, isFull, sanitizeBoard } from "./tier.js";
 
 const BOARD_KEY = "omiyage-tier-board-v1";
@@ -48,9 +49,22 @@ function shrinkImage(file, size = 160) {
   });
 }
 
+const HAS_RAKUTEN = Object.values(FETCHED).some((x) => x.source === "rakuten");
+
+/** 自分の写真 → 集めた画像（Wikipedia・楽天） → 絵文字 の順に使う */
 function Pic({ item, image }) {
-  return image ? (
-    <img className="pic photo" src={image} alt="" draggable={false} />
+  const [broken, setBroken] = useState(false);
+  const src = image || (!broken && FETCHED[item.id]?.url);
+  return src ? (
+    <img
+      className="pic photo"
+      src={src}
+      alt=""
+      draggable={false}
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      onError={() => setBroken(true)}
+    />
   ) : (
     <span className="pic emoji" aria-hidden="true">
       {item.emoji}
@@ -386,7 +400,14 @@ export default function App() {
               </div>
             </div>
           ))}
-          <p className="note">順位は定番人気の目安です（公式のランキングではありません）。絵はタップして自分の写真に変えられます。</p>
+          <p className="note">順位は定番人気の目安です（公式のランキングではありません）。画像は Wikipedia と楽天市場から集めたもので、タップすると出典が見られます。自分の写真にも変えられます。</p>
+          {HAS_RAKUTEN && (
+            <p className="note">
+              <a href="https://developers.rakuten.com/" target="_blank" rel="noreferrer">
+                Supported by Rakuten Developers
+              </a>
+            </p>
+          )}
         </div>
       </section>
 
@@ -405,7 +426,7 @@ export default function App() {
               <div className="sheet-pic" style={{ "--tint": sheetItem.tint }}>
                 <Pic item={sheetItem} image={images[sheetItem.id]} />
               </div>
-              <div>
+              <div className="sheet-info">
                 <div className="sheet-pref">
                   {sheetItem.pref}・{sheetItem.rank}位
                 </div>
@@ -413,6 +434,12 @@ export default function App() {
                 <div className="sheet-where">
                   いま：{sheetZone === POOL ? "候補" : sheetZone === HOLD ? "仮置き" : `${sheetZone}ランク`}
                 </div>
+                {!images[sheetItem.id] && FETCHED[sheetItem.id] && (
+                  <a className="sheet-credit" href={FETCHED[sheetItem.id].link} target="_blank" rel="noreferrer">
+                    画像：{FETCHED[sheetItem.id].source === "rakuten" ? "楽天市場" : "Wikipedia"}
+                    {FETCHED[sheetItem.id].credit && `（${FETCHED[sheetItem.id].credit}）`}
+                  </a>
+                )}
               </div>
             </div>
             <div className="sheet-places">

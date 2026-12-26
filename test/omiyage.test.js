@@ -69,3 +69,12 @@ test("保存データの読みこみで壊れた値を落とす", () => {
   assert.deepEqual(b.A, []);
   assert.deepEqual(b.hold, ["1-2"]);
 });
+
+test("集めた画像は知っている品物のもので、https の URL を持つ", async () => {
+  const { default: images } = await import("../src/omiyage/images.json", { with: { type: "json" } });
+  for (const [id, v] of Object.entries(images)) {
+    assert.ok(ITEMS[id], id);
+    assert.match(v.url, /^https:\/\//, id);
+    assert.ok(["wikipedia", "rakuten"].includes(v.source), id);
+  }
+});

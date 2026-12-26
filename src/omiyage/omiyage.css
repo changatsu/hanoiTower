@@ -370,3 +370,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
   cursor: pointer;
 }
 .close { margin-left: auto; }
+.sheet-info { min-width: 0; }
+.sheet-credit {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.note a { color: var(--muted); }
