@@ -151,7 +151,8 @@ async function fromRakuten(item) {
   return { url, source: "rakuten", link: v.itemUrl, credit: v.shopName || "" };
 }
 
-const current = refresh ? {} : JSON.parse(await readFile(OUT, "utf8").catch(() => "{}"));
+const previous = JSON.parse(await readFile(OUT, "utf8").catch(() => "{}"));
+const current = refresh ? {} : previous;
 const out = { ...current };
 // あとから NO_WIKI にした品の Wikipedia 画像は捨てる
 for (const it of ALL) {
@@ -206,13 +207,19 @@ for (const [id, v] of Object.entries(out)) {
   const ext = (v.url.match(/\.(jpe?g|png|gif|webp)(?:$|\?)/i)?.[1] || "jpg").toLowerCase().replace("jpeg", "jpg");
   const name = `${id}.${ext}`;
   const dest = new URL(name, IMG_DIR);
+  // 保存ずみで画像の URL も変わっていなければ取り直さない（Wikimedia に何度も取りに行かない）
   const exists = await access(dest).then(() => true, () => false);
-  if (!exists || refresh) {
+  if (!exists || previous[id]?.url !== v.url) {
     try {
-      const res = await fetch(v.url, { headers: { "User-Agent": UA } });
+      let res;
+      for (let attempt = 0; attempt < 5; attempt++) {
+        res = await fetch(v.url, { headers: { "User-Agent": UA } });
+        if (res.status !== 429) break;
+        await sleep(5000 * 2 ** attempt); // 混んでいたら待って取り直す
+      }
       if (!res.ok) throw new Error(String(res.status));
       await writeFile(dest, Buffer.from(await res.arrayBuffer()));
-      await sleep(300);
+      await sleep(1000);
     } catch (e) {
       console.warn(`画像の保存に失敗 ${id}: ${e.message}`);
       delete v.file;
