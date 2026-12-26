@@ -36,7 +36,7 @@
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Morioka_Reimen.jpg/330px-Morioka_Reimen.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "source": "wikipedia",
     "link": "https://commons.wikimedia.org/wiki/File:Morioka_Reimen.jpg",
-    "credit": "コンピュータが読み取れる情報は提供されていませんが、Shacho0822だと推定されます（著作権の主張に基づく） / CC BY-SA 3.0",
+    "credit": "Shacho0822 / CC BY-SA 3.0",
     "title": "盛岡冷麺"
   },
   "3-4": {
@@ -119,14 +119,6 @@
     "credit": "くろふね / CC BY 4.0",
     "title": "のし梅"
   },
-  "6-3": {
-    "name": "玉こんにゃく",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Amorphophallus_konjac_CBM.png/330px-Amorphophallus_konjac_CBM.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "source": "wikipedia",
-    "link": "https://commons.wikimedia.org/wiki/File:Amorphophallus_konjac_CBM.png",
-    "credit": "ウォルター・フィッチ / Public domain",
-    "title": "コンニャク"
-  },
   "7-1": {
     "name": "ままどおる",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Mamadoru_%282%29.jpg/330px-Mamadoru_%282%29.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -164,7 +156,7 @@
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Cucumis_melo_var._reticulatus_%28photo_by_Scott_Bauer%29.jpg/330px-Cucumis_melo_var._reticulatus_%28photo_by_Scott_Bauer%29.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "source": "wikipedia",
     "link": "https://commons.wikimedia.org/wiki/File:Cucumis_melo_var._reticulatus_(photo_by_Scott_Bauer).jpg",
-    "credit": "USDA photo by Scott Bauer. Image Number K7355-11. / Public domain",
+    "credit": "USDA photo by Scott Bauer. Image Number… / Public domain",
     "title": "メロン"
   },
   "9-1": {
@@ -238,14 +230,6 @@
     "link": "https://commons.wikimedia.org/wiki/File:Gokabo.JPG",
     "credit": "Ebiebi2 / CC BY-SA 4.0",
     "title": "五家宝"
-  },
-  "12-1": {
-    "name": "落花生",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Arachis_hypogaea_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-163.jpg/330px-Arachis_hypogaea_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-163.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "source": "wikipedia",
-    "link": "https://commons.wikimedia.org/wiki/File:Arachis_hypogaea_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-163.jpg",
-    "credit": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen / Public domain",
-    "title": "ラッカセイ"
   },
   "12-4": {
     "name": "鯛せんべい",
@@ -364,7 +348,7 @@
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Hoji-cha.JPG/330px-Hoji-cha.JPG?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "source": "wikipedia",
     "link": "https://commons.wikimedia.org/wiki/File:Hoji-cha.JPG",
-    "credit": "コンピュータが読み取れる情報は提供されていませんが、Greenだと推定されます（著作権の主張に基づく） / CC BY-SA 3.0",
+    "credit": "Green / CC BY-SA 3.0",
     "title": "ほうじ茶"
   },
   "17-4": {
@@ -420,7 +404,7 @@
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Houtou.jpg/330px-Houtou.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "source": "wikipedia",
     "link": "https://commons.wikimedia.org/wiki/File:Houtou.jpg",
-    "credit": "コンピュータが読み取れる情報は提供されていませんが、Jungleだと推定されます（著作権の主張に基づく） / CC BY-SA 3.0",
+    "credit": "Jungle / CC BY-SA 3.0",
     "title": "ほうとう"
   },
   "19-3": {
@@ -487,14 +471,6 @@
     "credit": "健ちゃん / CC BY-SA 3.0",
     "title": "うなぎパイ"
   },
-  "22-2": {
-    "name": "静岡茶",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/The_Tea_plantation_of_Katakura_in_the_Suruga_province.jpg/330px-The_Tea_plantation_of_Katakura_in_the_Suruga_province.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "source": "wikipedia",
-    "link": "https://commons.wikimedia.org/wiki/File:The_Tea_plantation_of_Katakura_in_the_Suruga_province.jpg",
-    "credit": "葛飾北斎 / Public domain",
-    "title": "静岡茶"
-  },
   "22-3": {
     "name": "わさび漬け",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Azumino_Wasabizuke-3.jpg/330px-Azumino_Wasabizuke-3.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -511,28 +487,12 @@
     "credit": "Yukiko Yamamoto from Meguro, Japan / CC BY 2.0",
     "title": "安倍川もち"
   },
-  "23-2": {
-    "name": "青柳ういろう",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Aoyagi_Headquarter_20140907.JPG/330px-Aoyagi_Headquarter_20140907.JPG?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "source": "wikipedia",
-    "link": "https://commons.wikimedia.org/wiki/File:Aoyagi_Headquarter_20140907.JPG",
-    "credit": "円周率３パーセント / CC BY-SA 4.0",
-    "title": "青柳総本家"
-  },
-  "23-3": {
-    "name": "手羽先",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Chicken_-_Kolkata_2011-02-11_1007.JPG/330px-Chicken_-_Kolkata_2011-02-11_1007.JPG?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "source": "wikipedia",
-    "link": "https://commons.wikimedia.org/wiki/File:Chicken_-_Kolkata_2011-02-11_1007.JPG",
-    "credit": "Biswarup Ganguly / CC BY 3.0",
-    "title": "鶏肉"
-  },
   "23-4": {
     "name": "大あんまき",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/CodazziAnmaki1.jpg/330px-CodazziAnmaki1.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "source": "wikipedia",
     "link": "https://commons.wikimedia.org/wiki/File:CodazziAnmaki1.jpg",
-    "credit": "コンピュータが読み取れる情報は提供されていませんが、小太刀~commonswikiだと推定されます（著作権の主張に基づく） / CC BY-SA 3.0",
+    "credit": "小太刀~commonswiki / CC BY-SA 3.0",
     "title": "あんまき"
   },
   "24-1": {
@@ -604,7 +564,7 @@
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Tsukemono_shop_by_macglee_in_Kyoto.jpg/330px-Tsukemono_shop_by_macglee_in_Kyoto.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "source": "wikipedia",
     "link": "https://commons.wikimedia.org/wiki/File:Tsukemono_shop_by_macglee_in_Kyoto.jpg",
-    "credit": "macglee から Tsukemono shop Murakami Jyu in Sendo Machi, Shimogyo, Kyoto / CC BY-SA 2.0",
+    "credit": "macglee から Tsukemono shop Murakami Jyu … / CC BY-SA 2.0",
     "title": "千枚漬け"
   },
   "27-4": {
@@ -636,7 +596,7 @@
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Ikanago_2.JPG/330px-Ikanago_2.JPG?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "source": "wikipedia",
     "link": "https://commons.wikimedia.org/wiki/File:Ikanago_2.JPG",
-    "credit": "コンピュータが読み取れる情報は提供されていませんが、Ro-~commonswikiだと推定されます（著作権の主張に基づく） / Public domain",
+    "credit": "Ro-~commonswiki / Public domain",
     "title": "釘煮"
   },
   "29-1": {
@@ -652,7 +612,7 @@
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Narazuke_from_Aichi_by_daveyll_in_Ginza.jpg/330px-Narazuke_from_Aichi_by_daveyll_in_Ginza.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "source": "wikipedia",
     "link": "https://commons.wikimedia.org/wiki/File:Narazuke_from_Aichi_by_daveyll_in_Ginza.jpg",
-    "credit": "daveyll から Tsukemono shop Ginza Wakana in Ginza, Tokyo / CC BY-SA 2.0",
+    "credit": "daveyll から Tsukemono shop Ginza Wakana … / CC BY-SA 2.0",
     "title": "奈良漬け"
   },
   "29-3": {
@@ -686,14 +646,6 @@
     "link": "https://commons.wikimedia.org/wiki/File:Pear-tree,katori-city,japan.JPG",
     "credit": "katorisi / CC BY 3.0",
     "title": "ナシ"
-  },
-  "31-2": {
-    "name": "因幡の白うさぎ",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Shirousagi_-02.jpg/330px-Shirousagi_-02.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "source": "wikipedia",
-    "link": "https://commons.wikimedia.org/wiki/File:Shirousagi_-02.jpg",
-    "credit": "Aimaimyi / CC BY-SA 3.0",
-    "title": "因幡の白兎"
   },
   "31-4": {
     "name": "松葉がに",
@@ -751,20 +703,12 @@
     "credit": "ume-y / CC BY 2.0",
     "title": "お好み焼き"
   },
-  "35-1": {
-    "name": "ふぐ",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Fugu_in_Tank.jpg/330px-Fugu_in_Tank.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "source": "wikipedia",
-    "link": "https://commons.wikimedia.org/wiki/File:Fugu_in_Tank.jpg",
-    "credit": "CC BY-SA 3.0",
-    "title": "フグ"
-  },
   "35-4": {
     "name": "瓦そば",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Kawara_soba_by_woinary_in_Moji%2C_Fukuoka.jpg/330px-Kawara_soba_by_woinary_in_Moji%2C_Fukuoka.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "source": "wikipedia",
     "link": "https://commons.wikimedia.org/wiki/File:Kawara_soba_by_woinary_in_Moji,_Fukuoka.jpg",
-    "credit": "woinary から Kawara soba restaurant Ganso Kwawara Soba Takase in Moji, Kitakyushu, Fukuoka / CC BY-SA 2.0",
+    "credit": "woinary から Kawara soba restaurant Ganso… / CC BY-SA 2.0",
     "title": "瓦そば"
   },
   "36-1": {
@@ -830,14 +774,6 @@
     "link": "https://commons.wikimedia.org/wiki/File:Honetsukidori_Marugame.JPG",
     "credit": "ja:User:Sanjo / CC BY-SA 3.0",
     "title": "骨付鳥"
-  },
-  "38-2": {
-    "name": "みかんジュース",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Oranges_and_orange_juice.jpg/330px-Oranges_and_orange_juice.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "source": "wikipedia",
-    "link": "https://commons.wikimedia.org/wiki/File:Oranges_and_orange_juice.jpg",
-    "credit": "USDA photo by Scott Bauer. Image Number K7237-8. / Public domain",
-    "title": "オレンジジュース"
   },
   "38-3": {
     "name": "坊っちゃん団子",
@@ -935,14 +871,6 @@
     "credit": "Ocdp / CC0",
     "title": "カステラ"
   },
-  "42-3": {
-    "name": "角煮まんじゅう",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Steamed_Sandwich%2Ctaken_by_LeoAlmighty.jpg/330px-Steamed_Sandwich%2Ctaken_by_LeoAlmighty.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "source": "wikipedia",
-    "link": "https://commons.wikimedia.org/wiki/File:Steamed_Sandwich,taken_by_LeoAlmighty.jpg",
-    "credit": "LeoAlmighty / CC BY 2.0",
-    "title": "刈包"
-  },
   "42-4": {
     "name": "九十九島せんぺい",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Kuj%C5%ABkushima_senpei.JPG/330px-Kuj%C5%ABkushima_senpei.JPG?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -996,7 +924,7 @@
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Chicken_nanban_jetalone_in_Tsukishima%2C_Tokyo.jpg/330px-Chicken_nanban_jetalone_in_Tsukishima%2C_Tokyo.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "source": "wikipedia",
     "link": "https://commons.wikimedia.org/wiki/File:Chicken_nanban_jetalone_in_Tsukishima,_Tokyo.jpg",
-    "credit": "{{{photographer}}} から Okinawan and Kyusyu restaurant Diamond Head in Tsukishima, Chuo, Tokyo / CC BY 2.0",
+    "credit": "CC BY 2.0",
     "title": "チキン南蛮"
   },
   "45-3": {
@@ -1006,14 +934,6 @@
     "link": "https://commons.wikimedia.org/wiki/File:Hyuganatsu_1.jpg",
     "credit": "Ribbon / CC BY-SA 3.0",
     "title": "ヒュウガナツ"
-  },
-  "45-4": {
-    "name": "なんじゃこら大福",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Daifuku_001.jpg/330px-Daifuku_001.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "source": "wikipedia",
-    "link": "https://commons.wikimedia.org/wiki/File:Daifuku_001.jpg",
-    "credit": "Ocdp / CC0",
-    "title": "大福"
   },
   "46-1": {
     "name": "かるかん",
@@ -1028,7 +948,7 @@
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Satsumaage.jpg/330px-Satsumaage.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "source": "wikipedia",
     "link": "https://commons.wikimedia.org/wiki/File:Satsumaage.jpg",
-    "credit": "Original uploader; Hykw-a4 at ja.Wikipedia / CC BY-SA 3.0",
+    "credit": "Original uploader; Hykw-a4 at ja.Wikipe… / CC BY-SA 3.0",
     "title": "薩摩揚げ"
   },
   "46-3": {
