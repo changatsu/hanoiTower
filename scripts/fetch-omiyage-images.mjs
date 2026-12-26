@@ -3,10 +3,13 @@
 // 2. 見つからなければ楽天市場の商品検索 API（環境変数 RAKUTEN_APP_ID があるときだけ）
 // 使い方: node scripts/fetch-omiyage-images.mjs [--refresh]
 //   すでに images.json にある品は飛ばす。--refresh で全部取り直す。
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile, readdir, unlink, access } from "node:fs/promises";
 import { PREFS } from "../src/omiyage/data.js";
 
 const OUT = new URL("../src/omiyage/images.json", import.meta.url);
+// Wikipedia の画像はサイトの中に保存する（自由なライセンスなので出典つきで再配布できる）。
+// 楽天の画像はお店のものなので保存せず、楽天の URL をそのまま表示する。
+const IMG_DIR = new URL("../public/omiyage/img/", import.meta.url);
 const UA = "omiyage-tier-image-fetch/1.0 (GitHub Actions; batch of under 20 requests)";
 const RAKUTEN_APP_ID = process.env.RAKUTEN_APP_ID || "";
 const RAKUTEN_ACCESS_KEY = process.env.RAKUTEN_ACCESS_KEY || "";
@@ -57,7 +60,7 @@ async function wikipediaLookup(items) {
       redirects: "1",
       prop: "pageimages|pageprops",
       piprop: "thumbnail|name",
-      pithumbsize: "320",
+      pithumbsize: "250",
       pilimit: "50",
       ppprop: "disambiguation",
       titles: titles.join("|"),
@@ -183,6 +186,35 @@ for (const pref of PREFS) {
     console.log(`${item.id} ${item.name}: ${hit ? hit.source : "-"}`);
   }
 }
+// Wikipedia の画像を保存する（すでにあれば飛ばす）、使わなくなった画像は消す
+await mkdir(IMG_DIR, { recursive: true });
+const keep = new Set();
+for (const [id, v] of Object.entries(out)) {
+  if (v.source !== "wikipedia") {
+    delete v.file;
+    continue;
+  }
+  const ext = (v.url.match(/\.(jpe?g|png|gif|webp)(?:$|\?)/i)?.[1] || "jpg").toLowerCase().replace("jpeg", "jpg");
+  const name = `${id}.${ext}`;
+  const dest = new URL(name, IMG_DIR);
+  const exists = await access(dest).then(() => true, () => false);
+  if (!exists || refresh) {
+    try {
+      const res = await fetch(v.url, { headers: { "User-Agent": UA } });
+      if (!res.ok) throw new Error(String(res.status));
+      await writeFile(dest, Buffer.from(await res.arrayBuffer()));
+      await sleep(300);
+    } catch (e) {
+      console.warn(`画像の保存に失敗 ${id}: ${e.message}`);
+      delete v.file;
+      continue;
+    }
+  }
+  v.file = `img/${name}`;
+  keep.add(name);
+}
+for (const f of await readdir(IMG_DIR)) if (!keep.has(f)) await unlink(new URL(f, IMG_DIR));
+
 const sorted = Object.fromEntries(
   Object.entries(out).sort(([a], [b]) => {
     const [ap, ar] = a.split("-").map(Number);

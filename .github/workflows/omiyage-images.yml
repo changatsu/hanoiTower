@@ -37,12 +37,12 @@ jobs:
         run: node scripts/fetch-omiyage-images.mjs ${{ (github.event_name == 'push' || inputs.refresh) && '--refresh' || '' }}
       - name: 変わっていたらコミットする
         run: |
-          if git diff --quiet src/omiyage/images.json; then
+          git add -A src/omiyage/images.json public/omiyage/img
+          if git diff --cached --quiet; then
             echo "変更なし"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/omiyage/images.json
           git commit -m "おみやげティア表：画像の URL を更新"
           git push

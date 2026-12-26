@@ -54,7 +54,8 @@ const HAS_RAKUTEN = Object.values(FETCHED).some((x) => x.source === "rakuten");
 /** 自分の写真 → 集めた画像（Wikipedia・楽天） → 絵文字 の順に使う */
 function Pic({ item, image }) {
   const [broken, setBroken] = useState(false);
-  const src = image || (!broken && FETCHED[item.id]?.url);
+  const f = FETCHED[item.id];
+  const src = image || (!broken && (f?.file || f?.url));
   return src ? (
     <img
       className="pic photo"
