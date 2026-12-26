@@ -7,16 +7,22 @@ import { readFile, writeFile } from "node:fs/promises";
 import { PREFS } from "../src/omiyage/data.js";
 
 const OUT = new URL("../src/omiyage/images.json", import.meta.url);
-const UA = "omiyage-tier-image-fetch/1.0";
+const UA = "omiyage-tier-image-fetch/1.0 (GitHub Actions; batch of under 20 requests)";
 const RAKUTEN_APP_ID = process.env.RAKUTEN_APP_ID || "";
 const RAKUTEN_ACCESS_KEY = process.env.RAKUTEN_ACCESS_KEY || "";
 const refresh = process.argv.includes("--refresh");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function getJSON(url, headers = {}) {
-  const res = await fetch(url, { headers: { "User-Agent": UA, ...headers } });
-  if (!res.ok) throw new Error(`${res.status} ${url.replace(/applicationId=[^&]+|accessKey=[^&]+/g, "***")}`);
-  return res.json();
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url, { headers: { "User-Agent": UA, ...headers } });
+    if (res.status === 429 && attempt < 5) {
+      await sleep(5000 * 2 ** attempt); // 混んでいたら待って取り直す
+      continue;
+    }
+    if (!res.ok) throw new Error(`${res.status} ${url.replace(/applicationId=[^&]+|accessKey=[^&]+/g, "***").slice(0, 120)}`);
+    return res.json();
+  }
 }
 
 const stripTags = (s) => (s || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
@@ -27,8 +33,13 @@ function wikiTitles(item) {
   return [...new Set(t.filter(Boolean))];
 }
 
-async function fromWikipedia(item) {
-  for (const title of wikiTitles(item)) {
+const chunk = (arr, n) => Array.from({ length: Math.ceil(arr.length / n) }, (_, i) => arr.slice(i * n, i * n + n));
+
+/** Wikipedia：記事名をまとめて（50 件ずつ）問い合わせ、記事名 → 画像の対応を作る */
+async function wikipediaLookup(items) {
+  const wanted = [...new Set(items.flatMap(wikiTitles))];
+  const pageOf = new Map(); // 問い合わせた名前 → ページ
+  for (const titles of chunk(wanted, 50)) {
     const q = new URLSearchParams({
       action: "query",
       format: "json",
@@ -37,38 +48,64 @@ async function fromWikipedia(item) {
       prop: "pageimages|pageprops",
       piprop: "thumbnail|name",
       pithumbsize: "320",
+      pilimit: "50",
       ppprop: "disambiguation",
-      titles: title,
+      titles: titles.join("|"),
     });
     const data = await getJSON(`https://ja.wikipedia.org/w/api.php?${q}`);
-    const page = data.query?.pages?.[0];
-    await sleep(200);
-    if (!page || page.missing || page.pageprops?.disambiguation !== undefined) continue;
-    if (!page.thumbnail?.source || !page.pageimage) continue;
-    // 画像の作者とライセンス
-    const iq = new URLSearchParams({
+    const rename = new Map();
+    for (const n of data.query?.normalized || []) rename.set(n.from, n.to);
+    for (const r of data.query?.redirects || []) rename.set(r.from, r.to);
+    const byTitle = new Map((data.query?.pages || []).map((pg) => [pg.title, pg]));
+    for (const t of titles) {
+      let x = t;
+      for (let i = 0; i < 3 && rename.has(x); i++) x = rename.get(x);
+      const pg = byTitle.get(x);
+      if (pg && !pg.missing && pg.pageprops?.disambiguation === undefined && pg.thumbnail?.source && pg.pageimage) {
+        pageOf.set(t, pg);
+      }
+    }
+    await sleep(1000);
+  }
+  // 画像の作者とライセンスもまとめて
+  const files = [...new Set([...pageOf.values()].map((pg) => `File:${pg.pageimage}`))];
+  const infoOf = new Map();
+  for (const titles of chunk(files, 50)) {
+    const q = new URLSearchParams({
       action: "query",
       format: "json",
       formatversion: "2",
       prop: "imageinfo",
       iiprop: "extmetadata|url",
-      titles: `File:${page.pageimage}`,
+      titles: titles.join("|"),
     });
-    const info = (await getJSON(`https://ja.wikipedia.org/w/api.php?${iq}`)).query?.pages?.[0]?.imageinfo?.[0];
-    await sleep(200);
-    const meta = info?.extmetadata || {};
-    const license = stripTags(meta.LicenseShortName?.value);
-    // 自由なライセンスと分かる画像だけ使う（日本語版だけにある非自由画像は使わない）
-    if (!license || /fair use|non-free/i.test(license)) continue;
-    return {
-      url: page.thumbnail.source,
-      source: "wikipedia",
-      link: info.descriptionurl || `https://ja.wikipedia.org/wiki/${encodeURIComponent(page.title)}`,
-      credit: [stripTags(meta.Artist?.value), license].filter(Boolean).join(" / "),
-      title: page.title,
-    };
+    const data = await getJSON(`https://ja.wikipedia.org/w/api.php?${q}`);
+    const rename = new Map((data.query?.normalized || []).map((n) => [n.to, n.from]));
+    for (const pg of data.query?.pages || []) {
+      const info = pg.imageinfo?.[0];
+      if (info) infoOf.set(rename.get(pg.title) || pg.title, info);
+    }
+    await sleep(1000);
   }
-  return null;
+  return (item) => {
+    for (const title of wikiTitles(item)) {
+      const pg = pageOf.get(title);
+      if (!pg) continue;
+      const info = infoOf.get(`File:${pg.pageimage}`);
+      const meta = info?.extmetadata || {};
+      const license = stripTags(meta.LicenseShortName?.value);
+      // 自由なライセンスと分かる画像だけ使う（日本語版だけにある非自由画像は使わない）
+      if (!license || /fair use|non-free/i.test(license)) continue;
+      return {
+        url: pg.thumbnail.source,
+        source: "wikipedia",
+        link: info.descriptionurl || `https://ja.wikipedia.org/wiki/${encodeURIComponent(pg.title)}`,
+        credit: [stripTags(meta.Artist?.value), license].filter(Boolean).join(" / "),
+        title: pg.title,
+      };
+    }
+    return null;
+  };
 }
 
 async function fromRakuten(item) {
@@ -103,15 +140,18 @@ let wiki = 0;
 let rakuten = 0;
 let none = 0;
 let rakutenError = null;
+const todo = PREFS.flatMap((p) => p.items).filter((it) => !out[it.id]);
+let fromWikipedia = () => null;
+try {
+  fromWikipedia = await wikipediaLookup(todo);
+} catch (e) {
+  console.warn(`wikipedia: ${e.message}`);
+}
 for (const pref of PREFS) {
   for (const item of pref.items) {
     if (out[item.id]) continue;
     let hit = null;
-    try {
-      hit = await fromWikipedia(item);
-    } catch (e) {
-      console.warn(`wikipedia ${item.name}: ${e.message}`);
-    }
+    hit = fromWikipedia(item);
     if (!hit && !rakutenError) {
       try {
         hit = await fromRakuten(item);
