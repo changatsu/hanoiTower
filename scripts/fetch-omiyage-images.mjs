@@ -27,8 +27,18 @@ async function getJSON(url, headers = {}) {
 
 const stripTags = (s) => (s || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
 
+/** 作者名をみじかく整える */
+function cleanArtist(s) {
+  let a = stripTags(s);
+  const guess = a.match(/提供されていませんが、(.+?)だと推定されます/);
+  if (guess) a = guess[1];
+  if (/\{\{|\}\}/.test(a)) return "";
+  return a.length > 40 ? a.slice(0, 39) + "…" : a;
+}
+
 /** Wikipedia の記事名の候補：そのまま、かっこを外したもの、空白を外したもの */
 function wikiTitles(item) {
+  if (item.noWiki) return [];
   const t = [item.wiki, item.name, item.name.replace(/（.*?）/g, ""), item.name.replace(/\s+/g, "")];
   return [...new Set(t.filter(Boolean))];
 }
@@ -100,7 +110,7 @@ async function wikipediaLookup(items) {
         url: pg.thumbnail.source,
         source: "wikipedia",
         link: info.descriptionurl || `https://ja.wikipedia.org/wiki/${encodeURIComponent(pg.title)}`,
-        credit: [stripTags(meta.Artist?.value), license].filter(Boolean).join(" / "),
+        credit: [cleanArtist(meta.Artist?.value), license].filter(Boolean).join(" / "),
         title: pg.title,
       };
     }
@@ -136,6 +146,10 @@ async function fromRakuten(item) {
 
 const current = refresh ? {} : JSON.parse(await readFile(OUT, "utf8").catch(() => "{}"));
 const out = { ...current };
+// あとから NO_WIKI にした品の Wikipedia 画像は捨てる
+for (const it of PREFS.flatMap((p) => p.items)) {
+  if (it.noWiki && out[it.id]?.source === "wikipedia") delete out[it.id];
+}
 let wiki = 0;
 let rakuten = 0;
 let none = 0;

@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       refresh:
-        description: "全部取り直す"
+        description: "全部取り直す（ブランチへの push では毎回取り直す）"
         type: boolean
         default: false
   push:
@@ -34,7 +34,7 @@ jobs:
         env:
           RAKUTEN_APP_ID: ${{ secrets.RAKUTEN_APP_ID }}
           RAKUTEN_ACCESS_KEY: ${{ secrets.RAKUTEN_ACCESS_KEY }}
-        run: node scripts/fetch-omiyage-images.mjs ${{ inputs.refresh && '--refresh' || '' }}
+        run: node scripts/fetch-omiyage-images.mjs ${{ (github.event_name == 'push' || inputs.refresh) && '--refresh' || '' }}
       - name: 変わっていたらコミットする
         run: |
           if git diff --quiet src/omiyage/images.json; then
