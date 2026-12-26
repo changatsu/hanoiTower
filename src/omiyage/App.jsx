@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { PREFS, REGIONS, ITEMS } from "./data.js";
+import { SETS, REGIONS, ITEMS } from "./data.js";
 import FETCHED from "./images.json";
 import { TIERS, HOLD, POOL, emptyBoard, moveItem, zoneOf, isFull, sanitizeBoard } from "./tier.js";
 
-const BOARD_KEY = "omiyage-tier-board-v1";
+// 並びは候補の組（ぜんぶ・お菓子）ごとに別々に保存する
+const BOARD_KEYS = { all: "omiyage-tier-board-v1", sweets: "omiyage-tier-board-sweets-v1" };
+const MODE_KEY = "omiyage-tier-mode-v1";
 const IMAGES_KEY = "omiyage-tier-images-v1";
-const KNOWN = new Set(Object.keys(ITEMS));
+const KNOWN = Object.fromEntries(
+  SETS.map((set) => [set.id, new Set(set.prefs.flatMap((p) => p.items.map((it) => it.id)))])
+);
 const TOTAL_SLOTS = TIERS.reduce((s, t) => s + t.cap, 0);
 const LONG_PRESS_MS = 220;
 
@@ -73,13 +77,14 @@ function Pic({ item, image }) {
   );
 }
 
-function Tile({ item, image, badge, dimmed, ghost, swapTarget, onPointerDown }) {
+function Tile({ item, image, badge, dimmed, ghost, swapTarget, onPointerDown, onClick }) {
   return (
     <div
       className={`tile${dimmed ? " dimmed" : ""}${ghost ? " lifted" : ""}${swapTarget ? " swap" : ""}`}
       style={{ "--tint": item.tint }}
       data-tile={item.id}
       onPointerDown={onPointerDown}
+      onClick={onClick}
       onContextMenu={(e) => e.preventDefault()}
     >
       <Pic item={item} image={image} />
@@ -92,7 +97,16 @@ function Tile({ item, image, badge, dimmed, ghost, swapTarget, onPointerDown }) 
 }
 
 export default function App() {
-  const [board, setBoard] = useState(() => sanitizeBoard(loadJSON(BOARD_KEY, null), KNOWN));
+  const [mode, setMode] = useState(() => {
+    const m = loadJSON(MODE_KEY, "all");
+    return SETS.some((set) => set.id === m) ? m : "all";
+  });
+  const [boards, setBoards] = useState(() =>
+    Object.fromEntries(SETS.map((set) => [set.id, sanitizeBoard(loadJSON(BOARD_KEYS[set.id], null), KNOWN[set.id])]))
+  );
+  const board = boards[mode];
+  const setBoard = useCallback((next) => setBoards((b) => ({ ...b, [mode]: next })), [mode]);
+  const currentSet = SETS.find((set) => set.id === mode);
   const [images, setImages] = useState(() => loadJSON(IMAGES_KEY, {}));
   const [region, setRegion] = useState(-1);
   const [sheetId, setSheetId] = useState(null);
@@ -106,14 +120,25 @@ export default function App() {
   const drag = useRef(null);
   const ghostRef = useRef(null);
   const toastTimer = useRef(null);
+  const backdropDown = useRef(false);
+  const pendingTap = useRef(null);
+  const pendingTapTimer = useRef(null);
+
+  const onTileClick = (id) => () => {
+    if (pendingTap.current !== id) return;
+    pendingTap.current = null;
+    clearTimeout(pendingTapTimer.current);
+    setSheetId(id);
+  };
 
   useEffect(() => {
     try {
-      localStorage.setItem(BOARD_KEY, JSON.stringify(board));
+      for (const set of SETS) localStorage.setItem(BOARD_KEYS[set.id], JSON.stringify(boards[set.id]));
+      localStorage.setItem(MODE_KEY, JSON.stringify(mode));
     } catch {
       // 保存できない環境（プライベートブラウズなど）でもそのまま遊べる
     }
-  }, [board]);
+  }, [boards, mode]);
   useEffect(() => {
     try {
       localStorage.setItem(IMAGES_KEY, JSON.stringify(images));
@@ -141,7 +166,7 @@ export default function App() {
       }
       setBoard(next);
     },
-    [showToast]
+    [showToast, setBoard]
   );
 
   // ドラッグ：マウスはすぐ、指は候補の中だけ長押しでつかむ（候補はスクロールするため）
@@ -238,7 +263,14 @@ export default function App() {
         const t = findDrop(e.clientX, e.clientY);
         if (t) place(d.id, t.zone, t.targetId, t.after);
       } else {
-        setSheetId(d.id); // タップ：くわしい画面を開く
+        // タップ：くわしい画面はこのあとに届く click で開く。
+        // ここで開くと、その click が開いたばかりの画面のボタンを押してしまう（小さい iPhone で起きる）
+        pendingTap.current = d.id;
+        clearTimeout(pendingTapTimer.current);
+        pendingTapTimer.current = setTimeout(() => {
+          if (pendingTap.current === d.id) setSheetId(d.id); // click が来なかったとき
+          pendingTap.current = null;
+        }, 600);
       }
       end();
     };
@@ -267,7 +299,10 @@ export default function App() {
   }, [place]);
 
   const placedCount = TIERS.reduce((s, t) => s + board[t.id].length, 0);
-  const prefs = useMemo(() => (region < 0 ? PREFS : PREFS.filter((p) => p.region === region)), [region]);
+  const prefs = useMemo(
+    () => (region < 0 ? currentSet.prefs : currentSet.prefs.filter((p) => p.region === region)),
+    [region, currentSet]
+  );
 
   const zoneClass = (zone) =>
     over?.zone === zone && dragId
@@ -292,6 +327,7 @@ export default function App() {
         }
         badge={{ kind: "pref", text: ITEMS[id].pref }}
         onPointerDown={onTileDown(id, false)}
+        onClick={onTileClick(id)}
       />
     ));
 
@@ -328,6 +364,19 @@ export default function App() {
         <h1>
           おみやげ<span>ティア表</span>
         </h1>
+        <div className="modes" role="tablist">
+          {SETS.map((set) => (
+            <button
+              key={set.id}
+              role="tab"
+              aria-selected={mode === set.id}
+              className={mode === set.id ? "on" : ""}
+              onClick={() => setMode(set.id)}
+            >
+              {set.label}
+            </button>
+          ))}
+        </div>
         <span className="count">
           {placedCount}/{TOTAL_SLOTS}
         </span>
@@ -374,7 +423,7 @@ export default function App() {
             </button>
           ))}
         </nav>
-        <div className="pool-scroll">
+        <div className="pool-scroll" key={mode}>
           <p className="hint">長押しでつかんで上の表へ。タップでくわしく。</p>
           {prefs.map((p) => (
             <div key={p.code} className="pref">
@@ -395,6 +444,7 @@ export default function App() {
                           : { kind: "placed", text: z === HOLD ? "仮" : z }
                       }
                       onPointerDown={onTileDown(it.id, true)}
+                      onClick={onTileClick(it.id)}
                     />
                   );
                 })}
@@ -421,7 +471,17 @@ export default function App() {
       {toast && <div className="toast">{toast}</div>}
 
       {sheetItem && (
-        <div className="sheet-back" onClick={() => setSheetId(null)}>
+        <div
+          className="sheet-back"
+          // タップで開いた直後に届く click で閉じないよう、背景で押しはじめたときだけ閉じる
+          onPointerDown={(e) => {
+            backdropDown.current = e.target === e.currentTarget;
+          }}
+          onClick={(e) => {
+            if (backdropDown.current && e.target === e.currentTarget) setSheetId(null);
+            backdropDown.current = false;
+          }}
+        >
           <div className="sheet" onClick={(e) => e.stopPropagation()}>
             <div className="sheet-head">
               <div className="sheet-pic" style={{ "--tint": sheetItem.tint }}>

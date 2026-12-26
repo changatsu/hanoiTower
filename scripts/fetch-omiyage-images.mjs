@@ -4,7 +4,9 @@
 // 使い方: node scripts/fetch-omiyage-images.mjs [--refresh]
 //   すでに images.json にある品は飛ばす。--refresh で全部取り直す。
 import { mkdir, readFile, writeFile, readdir, unlink, access } from "node:fs/promises";
-import { PREFS } from "../src/omiyage/data.js";
+import { ITEMS } from "../src/omiyage/data.js";
+
+const ALL = Object.values(ITEMS);
 
 const OUT = new URL("../src/omiyage/images.json", import.meta.url);
 // Wikipedia の画像はサイトの中に保存する（自由なライセンスなので出典つきで再配布できる）。
@@ -42,8 +44,10 @@ function cleanArtist(s) {
 /** Wikipedia の記事名の候補：そのまま、かっこを外したもの、空白を外したもの */
 function wikiTitles(item) {
   if (item.noWiki) return [];
-  const t = [item.wiki, item.name, item.name.replace(/（.*?）/g, ""), item.name.replace(/\s+/g, "")];
-  return [...new Set(t.filter(Boolean))];
+  if (item.wiki) return [item.wiki];
+  // かっこつきの名前（「かげろう（福菱）」など）はかっこを外すと別の記事に当たるので、そのままだけ試す
+  if (/（/.test(item.name)) return [item.name];
+  return [...new Set([item.name, item.name.replace(/\s+/g, "")])];
 }
 
 const chunk = (arr, n) => Array.from({ length: Math.ceil(arr.length / n) }, (_, i) => arr.slice(i * n, i * n + n));
@@ -150,22 +154,22 @@ async function fromRakuten(item) {
 const current = refresh ? {} : JSON.parse(await readFile(OUT, "utf8").catch(() => "{}"));
 const out = { ...current };
 // あとから NO_WIKI にした品の Wikipedia 画像は捨てる
-for (const it of PREFS.flatMap((p) => p.items)) {
+for (const it of ALL) {
   if (it.noWiki && out[it.id]?.source === "wikipedia") delete out[it.id];
 }
 let wiki = 0;
 let rakuten = 0;
 let none = 0;
 let rakutenError = null;
-const todo = PREFS.flatMap((p) => p.items).filter((it) => !out[it.id]);
+const todo = ALL.filter((it) => !out[it.id]);
 let fromWikipedia = () => null;
 try {
   fromWikipedia = await wikipediaLookup(todo);
 } catch (e) {
   console.warn(`wikipedia: ${e.message}`);
 }
-for (const pref of PREFS) {
-  for (const item of pref.items) {
+{
+  for (const item of ALL) {
     if (out[item.id]) continue;
     let hit = null;
     hit = fromWikipedia(item);
@@ -189,9 +193,14 @@ for (const pref of PREFS) {
 // Wikipedia の画像を保存する（すでにあれば飛ばす）、使わなくなった画像は消す
 await mkdir(IMG_DIR, { recursive: true });
 const keep = new Set();
+const savedAs = new Map(); // 同じ画像（お菓子版と共通の品など）は 1 つのファイルを使う
 for (const [id, v] of Object.entries(out)) {
   if (v.source !== "wikipedia") {
     delete v.file;
+    continue;
+  }
+  if (savedAs.has(v.url)) {
+    v.file = savedAs.get(v.url);
     continue;
   }
   const ext = (v.url.match(/\.(jpe?g|png|gif|webp)(?:$|\?)/i)?.[1] || "jpg").toLowerCase().replace("jpeg", "jpg");
@@ -211,15 +220,20 @@ for (const [id, v] of Object.entries(out)) {
     }
   }
   v.file = `img/${name}`;
+  savedAs.set(v.url, v.file);
   keep.add(name);
 }
 for (const f of await readdir(IMG_DIR)) if (!keep.has(f)) await unlink(new URL(f, IMG_DIR));
 
+const sortKey = (id) => {
+  const [, prefix, pref, rank] = id.match(/^([a-z]*)(\d+)-(\d+)$/);
+  return [prefix, Number(pref), Number(rank)];
+};
 const sorted = Object.fromEntries(
   Object.entries(out).sort(([a], [b]) => {
-    const [ap, ar] = a.split("-").map(Number);
-    const [bp, br] = b.split("-").map(Number);
-    return ap - bp || ar - br;
+    const [ap, an, ar] = sortKey(a);
+    const [bp, bn, br] = sortKey(b);
+    return ap.localeCompare(bp) || an - bn || ar - br;
   })
 );
 await writeFile(OUT, JSON.stringify(sorted, null, 2) + "\n");

@@ -1,12 +1,21 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { emptyBoard, moveItem, zoneOf, sanitizeBoard, TIERS } from "../src/omiyage/tier.js";
-import { PREFS, ITEMS } from "../src/omiyage/data.js";
+import { PREFS, SWEETS_PREFS, ITEMS } from "../src/omiyage/data.js";
 
 test("47 都道府県 × 4 品の候補がある", () => {
   assert.equal(PREFS.length, 47);
   for (const p of PREFS) assert.equal(p.items.length, 4, p.name);
-  assert.equal(Object.keys(ITEMS).length, 188);
+  assert.equal(Object.keys(ITEMS).length, 188 * 2);
+});
+
+test("お菓子限定版も 47 都道府県 × 4 品で、県の中で名前が重ならない", () => {
+  assert.equal(SWEETS_PREFS.length, 47);
+  for (const p of SWEETS_PREFS) {
+    assert.equal(p.items.length, 4, p.name);
+    assert.equal(new Set(p.items.map((i) => i.name)).size, 4, p.name);
+    assert.ok(p.items.every((i) => i.id.startsWith("s")));
+  }
 });
 
 test("枠は S1・A2・B3・C4", () => {

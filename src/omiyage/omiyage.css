@@ -54,11 +54,30 @@ button { font: inherit; color: inherit; cursor: pointer; }
   margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 20px;
+  font-size: 18px;
   letter-spacing: 0.02em;
   flex: 1;
+  white-space: nowrap;
 }
 .top h1 span { color: var(--red); }
+.modes {
+  display: flex;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px;
+}
+.modes button {
+  white-space: nowrap;
+  border: 0;
+  background: transparent;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.modes button.on { background: var(--ink); color: #fff; }
 .count {
   font-size: 13px;
   font-weight: 700;
@@ -66,6 +85,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   font-variant-numeric: tabular-nums;
 }
 .reset {
+  white-space: nowrap;
   border: 1px solid var(--line);
   background: #fff;
   border-radius: 999px;
@@ -379,3 +399,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   overflow-wrap: anywhere;
 }
 .note a { color: var(--muted); }
+@media (max-width: 360px) {
+  .top { gap: 6px; }
+  .top h1 { font-size: 13px; }
+  .count { display: none; }
+  .modes button { padding: 4px 7px; font-size: 12px; }
+  .reset { padding: 5px 8px; font-size: 12px; }
+}
