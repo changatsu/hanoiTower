@@ -62,15 +62,6 @@
     "title": "萩の月",
     "file": "img/4-1.jpg"
   },
-  "4-2": {
-    "name": "牛たん",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Beef_tongue_preparation.jpg/250px-Beef_tongue_preparation.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "source": "wikipedia",
-    "link": "https://commons.wikimedia.org/wiki/File:Beef_tongue_preparation.jpg",
-    "credit": "オリジナルのアップロード者は英語版ウィキペディアのMind mealさん / CC BY-SA 2.0",
-    "title": "牛タン",
-    "file": "img/4-2.jpg"
-  },
   "4-3": {
     "name": "ずんだ餅",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Zunda-mochi.jpg/250px-Zunda-mochi.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -286,15 +277,6 @@
     "credit": "毒島みるく / CC0",
     "title": "人形焼",
     "file": "img/13-3.jpg"
-  },
-  "13-4": {
-    "name": "雷おこし",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Asakusa_tokiwado_head_store_2014.jpg/250px-Asakusa_tokiwado_head_store_2014.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "source": "wikipedia",
-    "link": "https://commons.wikimedia.org/wiki/File:Asakusa_tokiwado_head_store_2014.jpg",
-    "credit": "Kentin / CC BY-SA 4.0",
-    "title": "雷おこし",
-    "file": "img/13-4.jpg"
   },
   "14-1": {
     "name": "鳩サブレー",
@@ -629,15 +611,6 @@
     "title": "阿闍梨餅",
     "file": "img/26-2.jpg"
   },
-  "26-4": {
-    "name": "千枚漬け",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Tsukemono_shop_by_macglee_in_Kyoto.jpg/250px-Tsukemono_shop_by_macglee_in_Kyoto.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "source": "wikipedia",
-    "link": "https://commons.wikimedia.org/wiki/File:Tsukemono_shop_by_macglee_in_Kyoto.jpg",
-    "credit": "macglee から Tsukemono shop Murakami Jyu … / CC BY-SA 2.0",
-    "title": "千枚漬け",
-    "file": "img/26-4.jpg"
-  },
   "27-4": {
     "name": "岩おこし",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Iwaokoshi.jpeg/250px-Iwaokoshi.jpeg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -655,15 +628,6 @@
     "credit": "Orlando G. Calvo / CC BY-SA 3.0",
     "title": "神戸ビーフ",
     "file": "img/28-2.jpg"
-  },
-  "28-3": {
-    "name": "揖保乃糸",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/%E6%8F%96%E4%BF%9D%E4%B9%83%E7%B3%B8_%E3%81%9D%E3%81%86%E3%82%81%E3%82%93%E3%81%AE%E9%87%8C_%284915015621%29.jpg/250px-%E6%8F%96%E4%BF%9D%E4%B9%83%E7%B3%B8_%E3%81%9D%E3%81%86%E3%82%81%E3%82%93%E3%81%AE%E9%87%8C_%284915015621%29.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "source": "wikipedia",
-    "link": "https://commons.wikimedia.org/wiki/File:%E6%8F%96%E4%BF%9D%E4%B9%83%E7%B3%B8_%E3%81%9D%E3%81%86%E3%82%81%E3%82%93%E3%81%AE%E9%87%8C_(4915015621).jpg",
-    "credit": "Ken Yamaguchi / CC BY-SA 2.0",
-    "title": "揖保乃糸",
-    "file": "img/28-3.jpg"
   },
   "28-4": {
     "name": "いかなごのくぎ煮",
@@ -701,24 +665,6 @@
     "title": "三輪素麺",
     "file": "img/29-3.jpg"
   },
-  "30-2": {
-    "name": "有田みかん",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Wakayama-Mount_Arida_mandarin_orange-xl.jpg/250px-Wakayama-Mount_Arida_mandarin_orange-xl.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "source": "wikipedia",
-    "link": "https://commons.wikimedia.org/wiki/File:Wakayama-Mount_Arida_mandarin_orange-xl.jpg",
-    "credit": "有田市 / CC BY 4.0",
-    "title": "有田みかん",
-    "file": "img/30-2.jpg"
-  },
-  "30-4": {
-    "name": "和歌山ラーメン",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Ide_Shouten_20240415.jpg/250px-Ide_Shouten_20240415.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "source": "wikipedia",
-    "link": "https://commons.wikimedia.org/wiki/File:Ide_Shouten_20240415.jpg",
-    "credit": "Sakumata / CC0",
-    "title": "和歌山ラーメン",
-    "file": "img/30-4.jpg"
-  },
   "31-1": {
     "name": "二十世紀梨",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Pear-tree%2Ckatori-city%2Cjapan.JPG/250px-Pear-tree%2Ckatori-city%2Cjapan.JPG?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -754,15 +700,6 @@
     "credit": "大野 一将 / CC BY-SA 4.0",
     "title": "若草",
     "file": "img/32-4.jpg"
-  },
-  "33-3": {
-    "name": "マスカット",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Downtown_Muscat_%288725487315%29.jpg/250px-Downtown_Muscat_%288725487315%29.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "source": "wikipedia",
-    "link": "https://commons.wikimedia.org/wiki/File:Downtown_Muscat_(8725487315).jpg",
-    "credit": "Francisco Anzola / CC BY 2.0",
-    "title": "マスカット",
-    "file": "img/33-3.jpg"
   },
   "33-4": {
     "name": "大手まんぢゅう",
@@ -925,15 +862,6 @@
     "credit": "火国男児 / CC BY-SA 3.0",
     "title": "博多通りもん",
     "file": "img/40-2.jpg"
-  },
-  "40-3": {
-    "name": "ひよ子",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Hiyoko_Head_Office_20181224.jpg/250px-Hiyoko_Head_Office_20181224.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "source": "wikipedia",
-    "link": "https://commons.wikimedia.org/wiki/File:Hiyoko_Head_Office_20181224.jpg",
-    "credit": "STA3816 / CC BY-SA 4.0",
-    "title": "ひよ子",
-    "file": "img/40-3.jpg"
   },
   "40-4": {
     "name": "博多ラーメン",
