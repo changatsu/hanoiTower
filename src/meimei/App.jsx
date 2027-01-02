@@ -65,6 +65,7 @@ function Writer({ title, initial, vertical, settings, onSettings, onSave, onCanc
   const [strokes, setStrokes] = useState(() => (initial ? fromLocal(initial.strokes, vertical) : []));
   const [kana, setKana] = useState(initial?.kana || "");
   const [memo, setMemo] = useState(initial?.memo || "");
+  const [confirmDel, setConfirmDel] = useState(false);
   const area = useRef(null);
   const canvas = useRef(null);
   const drawing = useRef(null); // 書いている途中の線
@@ -219,7 +220,11 @@ function Writer({ title, initial, vertical, settings, onSettings, onSave, onCanc
       <div className="tools">
         <button onClick={() => setStrokes((s) => s.slice(0, -1))} disabled={!strokes.length}>1画もどす</button>
         <button onClick={() => setStrokes([])} disabled={!strokes.length}>全部消す</button>
-        {onDelete && <button className="danger" onClick={onDelete}>この候補を削除</button>}
+        {onDelete && (
+          <button className="danger" onClick={() => (confirmDel ? onDelete() : setConfirmDel(true))}>
+            {confirmDel ? "本当に削除する" : "この候補を削除"}
+          </button>
+        )}
       </div>
       <div className="fields">
         <input value={kana} onChange={(e) => setKana(e.target.value)} placeholder="よみがな（なくてもOK）" />
@@ -245,25 +250,23 @@ function usedBoxesNow(strokes, vertical) {
 /** 見比べ画面：選んだ候補を大きく並べる。 */
 function Compare({ items, surname, vertical, onBack, onFav }) {
   const [saving, setSaving] = useState(false);
+  const [image, setImage] = useState(null); // { blob, url }
   const exportImage = async () => {
     setSaving(true);
     try {
       const blob = await renderImage(items, surname, vertical);
-      const file = new File([blob], "namae-kurabe.png", { type: "image/png" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: "なまえくらべ" }).catch(() => {});
-      } else {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "namae-kurabe.png";
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
-      }
+      setImage({ blob, url: URL.createObjectURL(blob) });
     } finally {
       setSaving(false);
     }
   };
+  const closeImage = () => {
+    if (image) URL.revokeObjectURL(image.url);
+    setImage(null);
+  };
+  const file = image ? new File([image.blob], "namae-kurabe.png", { type: "image/png" }) : null;
+  const canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+  const share = () => navigator.share({ files: [file], title: "なまえくらべ" }).catch(() => {});
   return (
     <div className="compare">
       <div className="bar">
@@ -282,6 +285,19 @@ function Compare({ items, surname, vertical, onBack, onFav }) {
           </div>
         ))}
       </div>
+      {image && (
+        <div className="overlay" onClick={closeImage}>
+          <div className="overlay-box" onClick={(e) => e.stopPropagation()}>
+            <img src={image.url} alt="見比べの画像" />
+            <p className="sub">画像を長押しでも保存できます</p>
+            <div className="tools">
+              {canShare && <button className="primary" onClick={share}>共有・保存</button>}
+              <a className="btn" href={image.url} download="namae-kurabe.png">ダウンロード</a>
+              <button onClick={closeImage}>閉じる</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -372,7 +388,6 @@ export default function App() {
         onDelete={
           editing
             ? () => {
-                if (!window.confirm("この候補を削除しますか？")) return;
                 setStore((s) => ({ ...s, items: s.items.filter((it) => it.id !== editing.id) }));
                 setSelected((sel) => sel.filter((x) => x !== editing.id));
                 setView({ name: "list" });
