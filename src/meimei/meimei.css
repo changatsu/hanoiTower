@@ -166,3 +166,7 @@ input {
 a.btn { color: inherit; text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; }
 .sn-memo { font-size: 11px; color: var(--muted); text-align: center; padding: 0 4px 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sheet.v .sheet-item { min-width: 80px; }
+.writer-sn { padding: 6px 10px 0; }
+.writer-sn .sp-chip { min-height: 44px; }
+.writer-sn .sp-card { width: 88px; height: 40px; }
+.sn-fixed { color: var(--accent); }

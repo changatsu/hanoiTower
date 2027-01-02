@@ -68,12 +68,14 @@ function NameCanvas({ strokes, surname, vertical, pad = 0.12 }) {
 }
 
 /** 手書きで書く画面。 */
-function Writer({ title, initial, vertical, settings, onSettings, onSave, onCancel, onDelete, deleteLabel = "この候補を削除", memoPlaceholder = "メモ（由来など）" }) {
+function Writer({ title, initial, vertical, settings, onSettings, onSave, onCancel, onDelete, deleteLabel = "この候補を削除", memoPlaceholder = "メモ（由来など）", surnames }) {
   const [boxes, setBoxes] = useState(() => Math.max(2, initial ? usedBoxes(initial.strokes) : 2));
   const [strokes, setStrokes] = useState(() => (initial ? fromLocal(initial.strokes, vertical) : []));
   const [kana, setKana] = useState(initial?.kana || "");
   const [memo, setMemo] = useState(initial?.memo || "");
   const [confirmDel, setConfirmDel] = useState(false);
+  // この候補につける姓："default" は一覧の「ふだんの姓」に合わせる、null は姓なし
+  const [surnameId, setSurnameId] = useState(initial?.surnameId === undefined ? "default" : initial.surnameId);
   const area = useRef(null);
   const canvas = useRef(null);
   const drawing = useRef(null); // 書いている途中の線
@@ -158,7 +160,9 @@ function Writer({ title, initial, vertical, settings, onSettings, onSave, onCanc
 
   const save = () => {
     const local = compact(toLocal(strokes, vertical, boxes));
-    onSave({ strokes: local, kana: kana.trim(), memo: memo.trim() });
+    const v = { strokes: local, kana: kana.trim(), memo: memo.trim() };
+    if (surnames) v.surnameId = surnameId;
+    onSave(v);
   };
 
   const guides = [];
@@ -238,6 +242,17 @@ function Writer({ title, initial, vertical, settings, onSettings, onSave, onCanc
         <input value={kana} onChange={(e) => setKana(e.target.value)} placeholder="よみがな（なくてもOK）" />
         <input value={memo} onChange={(e) => setMemo(e.target.value)} placeholder={memoPlaceholder} />
       </div>
+      {surnames && surnames.length > 0 && (
+        <div className="writer-sn">
+          <div className="row-label">この候補の姓</div>
+          <SurnamePicker
+            surnames={surnames}
+            value={surnameId}
+            onChange={setSurnameId}
+            lead={[{ value: "default", label: "ふだんの姓" }]}
+          />
+        </div>
+      )}
     </div>
   );
 }
@@ -254,9 +269,12 @@ function usedBoxesNow(strokes, vertical) {
 }
 
 /** 姓を選ぶボタンの列。"all" を許すと「全部の姓」も選べる。 */
-function SurnamePicker({ surnames, value, onChange, allowAll, onEdit, onAdd }) {
+function SurnamePicker({ surnames, value, onChange, allowAll, onEdit, onAdd, lead = [] }) {
   return (
     <div className="surname-pick">
+      {lead.map((o) => (
+        <button key={o.value} className={`sp-chip ${value === o.value ? "on" : ""}`} onClick={() => onChange(o.value)}>{o.label}</button>
+      ))}
       <button className={`sp-chip ${value == null ? "on" : ""}`} onClick={() => onChange(null)}>姓なし</button>
       {surnames.map((sn) => (
         <div key={sn.id} className={`sp-item ${value === sn.id ? "on" : ""}`}>
@@ -308,7 +326,13 @@ function Compare({ entries, vertical, surnames, surnameSel, onSurname, onBack, o
       </div>
       {surnames.length > 0 && (
         <div className="compare-pick">
-          <SurnamePicker surnames={surnames} value={surnameSel} onChange={onSurname} allowAll />
+          <SurnamePicker
+            surnames={surnames}
+            value={surnameSel}
+            onChange={onSurname}
+            allowAll
+            lead={[{ value: "each", label: "候補ごと" }]}
+          />
         </div>
       )}
       <div className={`sheet ${vertical ? "v" : "h"}`}>
@@ -390,7 +414,7 @@ export default function App() {
   const [view, setView] = useState({ name: "list" }); // list | write | surname | compare
   const [selected, setSelected] = useState([]);
   const [favOnly, setFavOnly] = useState(false);
-  const [compareSurname, setCompareSurname] = useState(null); // 見比べで使う姓（id / null / "all"）
+  const [compareSurname, setCompareSurname] = useState("each"); // 見比べで使う姓（"each" / id / null / "all"）
 
   useEffect(() => {
     try {
@@ -403,6 +427,10 @@ export default function App() {
   const update = (patch) => setStore((s) => ({ ...s, ...patch }));
   const { vertical, surnames } = store;
   const activeSurname = surnames.find((sn) => sn.id === store.activeSurname) || null;
+  // 候補ごとに決めた姓（決めていなければ、ふだんの姓）
+  const fixedSurname = (item) => item.surnameId !== undefined && item.surnameId !== "default";
+  const surnameOf = (item) =>
+    fixedSurname(item) ? surnames.find((sn) => sn.id === item.surnameId) || null : activeSurname;
   const settings = { pen: store.pen, size: store.size, guide: store.guide };
 
   const toggleFav = (id) =>
@@ -428,6 +456,7 @@ export default function App() {
                 setStore((s) => ({
                   ...s,
                   surnames: s.surnames.filter((sn) => sn.id !== editing.id),
+                  items: s.items.map((it) => (it.surnameId === editing.id ? { ...it, surnameId: "default" } : it)),
                   activeSurname: s.activeSurname === editing.id ? null : s.activeSurname,
                 }));
                 toList();
@@ -455,6 +484,7 @@ export default function App() {
       <Writer
         title={editing ? "候補を書き直す" : "名前の候補を書く"}
         initial={editing}
+        surnames={surnames}
         vertical={vertical}
         settings={settings}
         onSettings={update}
@@ -485,12 +515,19 @@ export default function App() {
 
   if (view.name === "compare") {
     const chosen = selected.length ? store.items.filter((it) => selected.includes(it.id)) : visible;
-    const sel = compareSurname === "all" || surnames.some((sn) => sn.id === compareSurname) ? compareSurname : null;
+    const sel =
+      compareSurname === "all" || compareSurname === "each" || surnames.some((sn) => sn.id === compareSurname)
+        ? compareSurname
+        : null;
     // 「全部の姓」では、候補ごとに姓を変えて並べる
     const entries =
       sel === "all"
         ? chosen.flatMap((item) => surnames.map((sn) => ({ key: `${item.id}-${sn.id}`, item, surname: sn })))
-        : chosen.map((item) => ({ key: item.id, item, surname: surnames.find((sn) => sn.id === sel) || null }));
+        : chosen.map((item) => ({
+            key: item.id,
+            item,
+            surname: sel === "each" ? surnameOf(item) : surnames.find((sn) => sn.id === sel) || null,
+          }));
     return (
       <Compare
         entries={entries}
@@ -515,7 +552,7 @@ export default function App() {
       </header>
 
       <section className="surname-row">
-        <div className="row-label">つける姓</div>
+        <div className="row-label">ふだんの姓（候補ごとに決めた姓が優先）</div>
         <SurnamePicker
           surnames={surnames}
           value={store.activeSurname && activeSurname ? store.activeSurname : null}
@@ -542,7 +579,7 @@ export default function App() {
           {visible.map((it) => (
             <div key={it.id} className={`card ${selected.includes(it.id) ? "sel" : ""}`}>
               <button className="card-body" onClick={() => toggleSel(it.id)} aria-pressed={selected.includes(it.id)}>
-                <NameCanvas strokes={it.strokes} surname={activeSurname?.strokes} vertical={vertical} />
+                <NameCanvas strokes={it.strokes} surname={surnameOf(it)?.strokes} vertical={vertical} />
                 {selected.includes(it.id) && <span className="sel-mark">{selected.indexOf(it.id) + 1}</span>}
               </button>
               <div className="card-foot">
@@ -550,6 +587,9 @@ export default function App() {
                 <span className="kana" title={it.memo}>{it.kana}</span>
                 <button className="edit" onClick={() => setView({ name: "write", id: it.id })} aria-label="書き直す">✎</button>
               </div>
+              {fixedSurname(it) && (
+                <div className="memo sn-fixed">姓：{surnameOf(it) ? surnameOf(it).memo || "指定" : "なし"}</div>
+              )}
               {it.memo && <div className="memo">{it.memo}</div>}
             </div>
           ))}
@@ -562,7 +602,7 @@ export default function App() {
           className="big"
           disabled={(selected.length || visible.length) < 1}
           onClick={() => {
-            setCompareSurname(activeSurname ? activeSurname.id : null);
+            setCompareSurname("each");
             setView({ name: "compare" });
           }}
         >
