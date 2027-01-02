@@ -67,6 +67,26 @@ function NameCanvas({ strokes, surname, vertical, pad = 0.12 }) {
   );
 }
 
+// 書くエリアの大きさ。cap は 1 マスの最大ピクセル数
+const PAD_SIZES = {
+  s: { label: "小", cap: 240 },
+  m: { label: "中", cap: 420 },
+  l: { label: "大", cap: 640, scroll: true },
+};
+
+/** PC やタブレットなど、横幅の広い画面かどうか。 */
+function useWide() {
+  const q = "(min-width: 700px)";
+  const [wide, setWide] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const on = () => setWide(m.matches);
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, []);
+  return wide;
+}
+
 /** 手書きで書く画面。 */
 function Writer({ title, initial, vertical, settings, onSettings, onSave, onCancel, onDelete, deleteLabel = "この候補を削除", memoPlaceholder = "メモ（由来など）", surnames }) {
   const [boxes, setBoxes] = useState(() => Math.max(2, initial ? usedBoxes(initial.strokes) : 2));
@@ -82,10 +102,17 @@ function Writer({ title, initial, vertical, settings, onSettings, onSave, onCanc
   const penSeen = useRef(false); // ペンを使ったら指の入力は無視する（手のひらを置いても書けないように）
   const { w: aw, h: ah } = useSize(area);
   const { pen, size, guide } = settings;
+  const wide = useWide();
+  // 書くエリアの大きさ（PC など広い画面だけ選べる）。小は画面に収まる大きさ、大は画面からはみ出たらスクロール
+  const padSize = wide ? settings.padSize || "s" : "s";
 
   // 1 マスの大きさ：画面に収まる範囲で大きく
+  const cap = PAD_SIZES[padSize].cap;
+  const fitH = PAD_SIZES[padSize].scroll ? Infinity : 1;
   const cell = Math.floor(
-    vertical ? Math.min((ah - 8) / boxes, aw * 0.62, 240) : Math.min((aw - 8) / boxes, ah * 0.9, 240)
+    vertical
+      ? Math.min(((ah - 8) * fitH) / boxes, aw * 0.62, cap)
+      : Math.min((aw - 8) / boxes, ah * 0.9 * fitH, cap)
   );
   const cw = vertical ? cell : cell * boxes;
   const ch = vertical ? cell * boxes : cell;
@@ -179,7 +206,7 @@ function Writer({ title, initial, vertical, settings, onSettings, onSave, onCanc
   }
 
   return (
-    <div className="writer">
+    <div className={`writer ${padSize !== "s" ? "wide" : ""}`}>
       <div className="bar">
         <button className="ghost" onClick={onCancel}>もどる</button>
         <div className="bar-title">{title}</div>
@@ -211,9 +238,17 @@ function Writer({ title, initial, vertical, settings, onSettings, onSave, onCanc
           <button className={guide === "cross" ? "on" : ""} onClick={() => onSettings({ guide: "cross" })}>十字</button>
           <button className={guide === "box" ? "on" : ""} onClick={() => onSettings({ guide: "box" })}>枠だけ</button>
         </div>
+        {wide && (
+          <div className="seg">
+            <span className="seg-label">書く大きさ</span>
+            {Object.entries(PAD_SIZES).map(([k, v]) => (
+              <button key={k} className={padSize === k ? "on" : ""} onClick={() => onSettings({ padSize: k })}>{v.label}</button>
+            ))}
+          </div>
+        )}
       </div>
 
-      <div className="pad-area" ref={area}>
+      <div className={`pad-area ${padSize === "l" ? "scroll" : ""}`} ref={area}>
         {cell > 0 && (
           <div className="pad" style={{ width: cw, height: ch }}>
             <svg className="guides" width={cw} height={ch}>{guides}</svg>
@@ -224,6 +259,7 @@ function Writer({ title, initial, vertical, settings, onSettings, onSave, onCanc
               onPointerMove={onMove}
               onPointerUp={onUp}
               onPointerCancel={onUp}
+              onContextMenu={(e) => e.preventDefault()}
             />
           </div>
         )}
@@ -431,7 +467,7 @@ export default function App() {
   const fixedSurname = (item) => item.surnameId !== undefined && item.surnameId !== "default";
   const surnameOf = (item) =>
     fixedSurname(item) ? surnames.find((sn) => sn.id === item.surnameId) || null : activeSurname;
-  const settings = { pen: store.pen, size: store.size, guide: store.guide };
+  const settings = { pen: store.pen, size: store.size, guide: store.guide, padSize: store.padSize };
 
   const toggleFav = (id) =>
     setStore((s) => ({ ...s, items: s.items.map((it) => (it.id === id ? { ...it, fav: !it.fav } : it)) }));
