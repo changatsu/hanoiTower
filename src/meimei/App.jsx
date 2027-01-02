@@ -10,15 +10,22 @@ function loadStore() {
   } catch {
     /* 読めなければ最初から */
   }
-  return { surnames: [], activeSurname: null, items: [], vertical: true, pen: "brush", size: "mid", guide: "cross" };
+  return { surnames: [], items: [], vertical: true, pen: "brush", size: "mid", guide: "cross" };
 }
 
 // 姓が 1 つだけだったころの保存データを、姓を複数持てる形に直す
+// 「ふだんの姓」があったころのデータは、その姓を候補ごとの姓に書き写す
 function migrate(s) {
-  if (Array.isArray(s.surnames)) return s;
-  const { surname, withSurname, ...rest } = s;
-  const surnames = surname ? [{ id: "s1", ...surname }] : [];
-  return { ...rest, surnames, activeSurname: surname && withSurname !== false ? "s1" : null };
+  let { surname, withSurname, activeSurname, ...rest } = s;
+  let surnames = s.surnames;
+  if (!Array.isArray(surnames)) {
+    surnames = surname ? [{ id: "s1", ...surname }] : [];
+    activeSurname = surname && withSurname !== false ? "s1" : null;
+  }
+  const items = rest.items.map((it) =>
+    it.surnameId === undefined || it.surnameId === "default" ? { ...it, surnameId: activeSurname ?? null } : it
+  );
+  return { ...rest, surnames, items };
 }
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -94,8 +101,10 @@ function Writer({ title, initial, vertical, settings, onSettings, onSave, onCanc
   const [kana, setKana] = useState(initial?.kana || "");
   const [memo, setMemo] = useState(initial?.memo || "");
   const [confirmDel, setConfirmDel] = useState(false);
-  // この候補につける姓："default" は一覧の「ふだんの姓」に合わせる、null は姓なし
-  const [surnameId, setSurnameId] = useState(initial?.surnameId === undefined ? "default" : initial.surnameId);
+  // この候補につける姓（null は姓なし）。新しい候補は 1 つめの姓から
+  const [surnameId, setSurnameId] = useState(() =>
+    initial ? initial.surnameId ?? null : surnames?.[0]?.id ?? null
+  );
   const area = useRef(null);
   const canvas = useRef(null);
   const drawing = useRef(null); // 書いている途中の線
@@ -285,7 +294,6 @@ function Writer({ title, initial, vertical, settings, onSettings, onSave, onCanc
             surnames={surnames}
             value={surnameId}
             onChange={setSurnameId}
-            lead={[{ value: "default", label: "ふだんの姓" }]}
           />
         </div>
       )}
@@ -305,16 +313,22 @@ function usedBoxesNow(strokes, vertical) {
 }
 
 /** 姓を選ぶボタンの列。"all" を許すと「全部の姓」も選べる。 */
-function SurnamePicker({ surnames, value, onChange, allowAll, onEdit, onAdd, lead = [] }) {
+function SurnamePicker({ surnames, value, onChange, allowAll, onEdit, onAdd, lead = [], manage }) {
   return (
     <div className="surname-pick">
       {lead.map((o) => (
         <button key={o.value} className={`sp-chip ${value === o.value ? "on" : ""}`} onClick={() => onChange(o.value)}>{o.label}</button>
       ))}
-      <button className={`sp-chip ${value == null ? "on" : ""}`} onClick={() => onChange(null)}>姓なし</button>
+      {!manage && (
+        <button className={`sp-chip ${value == null ? "on" : ""}`} onClick={() => onChange(null)}>姓なし</button>
+      )}
       {surnames.map((sn) => (
-        <div key={sn.id} className={`sp-item ${value === sn.id ? "on" : ""}`}>
-          <button className="sp-card" onClick={() => onChange(sn.id)} aria-pressed={value === sn.id}>
+        <div key={sn.id} className={`sp-item ${!manage && value === sn.id ? "on" : ""}`}>
+          <button
+            className="sp-card"
+            onClick={() => (manage ? onEdit(sn.id) : onChange(sn.id))}
+            aria-pressed={manage ? undefined : value === sn.id}
+          >
             <NameCanvas strokes={sn.strokes} vertical={false} pad={0.1} />
           </button>
           {(sn.memo || onEdit) && (
@@ -462,11 +476,7 @@ export default function App() {
 
   const update = (patch) => setStore((s) => ({ ...s, ...patch }));
   const { vertical, surnames } = store;
-  const activeSurname = surnames.find((sn) => sn.id === store.activeSurname) || null;
-  // 候補ごとに決めた姓（決めていなければ、ふだんの姓）
-  const fixedSurname = (item) => item.surnameId !== undefined && item.surnameId !== "default";
-  const surnameOf = (item) =>
-    fixedSurname(item) ? surnames.find((sn) => sn.id === item.surnameId) || null : activeSurname;
+  const surnameOf = (item) => surnames.find((sn) => sn.id === item.surnameId) || null;
   const settings = { pen: store.pen, size: store.size, guide: store.guide, padSize: store.padSize };
 
   const toggleFav = (id) =>
@@ -492,8 +502,7 @@ export default function App() {
                 setStore((s) => ({
                   ...s,
                   surnames: s.surnames.filter((sn) => sn.id !== editing.id),
-                  items: s.items.map((it) => (it.surnameId === editing.id ? { ...it, surnameId: "default" } : it)),
-                  activeSurname: s.activeSurname === editing.id ? null : s.activeSurname,
+                  items: s.items.map((it) => (it.surnameId === editing.id ? { ...it, surnameId: null } : it)),
                 }));
                 toList();
               }
@@ -506,7 +515,6 @@ export default function App() {
             surnames: editing
               ? s.surnames.map((sn) => (sn.id === id ? { ...sn, ...v } : sn))
               : [...s.surnames, { id, ...v }],
-            activeSurname: id,
           }));
           toList();
         }}
@@ -588,11 +596,10 @@ export default function App() {
       </header>
 
       <section className="surname-row">
-        <div className="row-label">ふだんの姓（候補ごとに決めた姓が優先）</div>
+        <div className="row-label">姓（タップで書き直し・削除）</div>
         <SurnamePicker
           surnames={surnames}
-          value={store.activeSurname && activeSurname ? store.activeSurname : null}
-          onChange={(id) => update({ activeSurname: id })}
+          manage
           onEdit={(id) => setView({ name: "surname", id })}
           onAdd={() => setView({ name: "surname" })}
         />
@@ -623,9 +630,7 @@ export default function App() {
                 <span className="kana" title={it.memo}>{it.kana}</span>
                 <button className="edit" onClick={() => setView({ name: "write", id: it.id })} aria-label="書き直す">✎</button>
               </div>
-              {fixedSurname(it) && (
-                <div className="memo sn-fixed">姓：{surnameOf(it) ? surnameOf(it).memo || "指定" : "なし"}</div>
-              )}
+              {surnameOf(it)?.memo && <div className="memo sn-fixed">姓：{surnameOf(it).memo}</div>}
               {it.memo && <div className="memo">{it.memo}</div>}
             </div>
           ))}
