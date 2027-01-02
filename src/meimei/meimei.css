@@ -64,18 +64,23 @@ input {
 .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .head h1 { font-family: var(--font-title); font-size: 26px; margin: 0; letter-spacing: 0.08em; }
 
-.surname-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-.surname-card {
-  width: 128px; height: 64px; padding: 0;
-  background: var(--paper);
-  border: 1.5px dashed #cbbfa8;
-  display: flex; align-items: center; justify-content: center;
-}
-.surname-card .name-canvas { width: 100%; height: 100%; }
-.placeholder { color: var(--muted); font-size: 14px; }
-.check { display: flex; align-items: center; gap: 6px; font-size: 14px; }
-.check.disabled { color: var(--muted); }
-.check input { width: 18px; height: 18px; }
+.surname-row { margin-bottom: 10px; }
+.row-label { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+.surname-pick { display: flex; gap: 8px; align-items: stretch; overflow-x: auto; padding: 2px 2px 4px; -webkit-overflow-scrolling: touch; }
+.surname-pick > * { flex: none; }
+.sp-chip, .sp-add { border-radius: 12px; font-size: 13px; min-height: 64px; padding: 6px 12px; }
+.sp-chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.sp-add { border-style: dashed; color: var(--muted); background: transparent; border-color: #cbbfa8; }
+.sp-item { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); overflow: hidden; }
+.sp-item.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.sp-card { width: 112px; height: 56px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.sp-card .name-canvas { width: 100%; height: 100%; }
+.sp-foot { display: flex; align-items: center; justify-content: space-between; gap: 2px; padding: 0 2px 0 8px; font-size: 11px; color: var(--muted); max-width: 112px; }
+.sp-foot span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-foot .edit { font-size: 14px; padding: 2px 6px; }
+.compare-pick { padding: 0 10px 4px; }
+.compare-pick .sp-chip { min-height: 48px; }
+.compare-pick .sp-card { height: 44px; width: 96px; }
 
 .filter { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
 .chip { border-radius: 999px; font-size: 13px; padding: 5px 12px; }
@@ -159,3 +164,5 @@ input {
 .overlay-box img { max-width: 100%; max-height: 62vh; object-fit: contain; border: 1px solid var(--line); -webkit-touch-callout: default; }
 .overlay-box .sub { color: var(--muted); font-size: 13px; margin: 8px 0 4px; }
 a.btn { color: inherit; text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; }
+.sn-memo { font-size: 11px; color: var(--muted); text-align: center; padding: 0 4px 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheet.v .sheet-item { min-width: 80px; }
