@@ -6,11 +6,19 @@ const STORE_KEY = "meimei:v1";
 function loadStore() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE_KEY));
-    if (s && Array.isArray(s.items)) return s;
+    if (s && Array.isArray(s.items)) return migrate(s);
   } catch {
     /* 読めなければ最初から */
   }
-  return { surname: null, items: [], vertical: true, withSurname: true, pen: "brush", size: "mid", guide: "cross" };
+  return { surnames: [], activeSurname: null, items: [], vertical: true, pen: "brush", size: "mid", guide: "cross" };
+}
+
+// 姓が 1 つだけだったころの保存データを、姓を複数持てる形に直す
+function migrate(s) {
+  if (Array.isArray(s.surnames)) return s;
+  const { surname, withSurname, ...rest } = s;
+  const surnames = surname ? [{ id: "s1", ...surname }] : [];
+  return { ...rest, surnames, activeSurname: surname && withSurname !== false ? "s1" : null };
 }
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -60,7 +68,7 @@ function NameCanvas({ strokes, surname, vertical, pad = 0.12 }) {
 }
 
 /** 手書きで書く画面。 */
-function Writer({ title, initial, vertical, settings, onSettings, onSave, onCancel, onDelete }) {
+function Writer({ title, initial, vertical, settings, onSettings, onSave, onCancel, onDelete, deleteLabel = "この候補を削除", memoPlaceholder = "メモ（由来など）" }) {
   const [boxes, setBoxes] = useState(() => Math.max(2, initial ? usedBoxes(initial.strokes) : 2));
   const [strokes, setStrokes] = useState(() => (initial ? fromLocal(initial.strokes, vertical) : []));
   const [kana, setKana] = useState(initial?.kana || "");
@@ -222,15 +230,13 @@ function Writer({ title, initial, vertical, settings, onSettings, onSave, onCanc
         <button onClick={() => setStrokes([])} disabled={!strokes.length}>全部消す</button>
         {onDelete && (
           <button className="danger" onClick={() => (confirmDel ? onDelete() : setConfirmDel(true))}>
-            {confirmDel ? "本当に削除する" : "この候補を削除"}
+            {confirmDel ? "本当に削除する" : deleteLabel}
           </button>
         )}
       </div>
       <div className="fields">
         <input value={kana} onChange={(e) => setKana(e.target.value)} placeholder="よみがな（なくてもOK）" />
-        {onDelete !== undefined && (
-          <input value={memo} onChange={(e) => setMemo(e.target.value)} placeholder="メモ（由来など）" />
-        )}
+        <input value={memo} onChange={(e) => setMemo(e.target.value)} placeholder={memoPlaceholder} />
       </div>
     </div>
   );
@@ -247,14 +253,40 @@ function usedBoxesNow(strokes, vertical) {
   return n;
 }
 
-/** 見比べ画面：選んだ候補を大きく並べる。 */
-function Compare({ items, surname, vertical, onBack, onFav }) {
+/** 姓を選ぶボタンの列。"all" を許すと「全部の姓」も選べる。 */
+function SurnamePicker({ surnames, value, onChange, allowAll, onEdit, onAdd }) {
+  return (
+    <div className="surname-pick">
+      <button className={`sp-chip ${value == null ? "on" : ""}`} onClick={() => onChange(null)}>姓なし</button>
+      {surnames.map((sn) => (
+        <div key={sn.id} className={`sp-item ${value === sn.id ? "on" : ""}`}>
+          <button className="sp-card" onClick={() => onChange(sn.id)} aria-pressed={value === sn.id}>
+            <NameCanvas strokes={sn.strokes} vertical={false} pad={0.1} />
+          </button>
+          {(sn.memo || onEdit) && (
+            <div className="sp-foot">
+              <span>{sn.memo}</span>
+              {onEdit && <button className="edit" onClick={() => onEdit(sn.id)} aria-label="姓を書き直す">✎</button>}
+            </div>
+          )}
+        </div>
+      ))}
+      {allowAll && surnames.length > 1 && (
+        <button className={`sp-chip ${value === "all" ? "on" : ""}`} onClick={() => onChange("all")}>全部の姓</button>
+      )}
+      {onAdd && <button className="sp-add" onClick={onAdd}>＋ 姓</button>}
+    </div>
+  );
+}
+
+/** 見比べ画面：選んだ候補を大きく並べる。entries は [{ key, item, surname }]。 */
+function Compare({ entries, vertical, surnames, surnameSel, onSurname, onBack, onFav }) {
   const [saving, setSaving] = useState(false);
   const [image, setImage] = useState(null); // { blob, url }
   const exportImage = async () => {
     setSaving(true);
     try {
-      const blob = await renderImage(items, surname, vertical);
+      const blob = await renderImage(entries, vertical);
       setImage({ blob, url: URL.createObjectURL(blob) });
     } finally {
       setSaving(false);
@@ -271,17 +303,23 @@ function Compare({ items, surname, vertical, onBack, onFav }) {
     <div className="compare">
       <div className="bar">
         <button className="ghost" onClick={onBack}>もどる</button>
-        <div className="bar-title">見比べ（{items.length}）</div>
-        <button className="primary" onClick={exportImage} disabled={saving}>画像に</button>
+        <div className="bar-title">見比べ（{entries.length}）</div>
+        <button className="primary" onClick={exportImage} disabled={saving || !entries.length}>画像に</button>
       </div>
+      {surnames.length > 0 && (
+        <div className="compare-pick">
+          <SurnamePicker surnames={surnames} value={surnameSel} onChange={onSurname} allowAll />
+        </div>
+      )}
       <div className={`sheet ${vertical ? "v" : "h"}`}>
-        {items.map((it) => (
-          <div className="sheet-item" key={it.id}>
-            <NameCanvas strokes={it.strokes} surname={surname} vertical={vertical} pad={0.08} />
+        {entries.map(({ key, item, surname }) => (
+          <div className="sheet-item" key={key}>
+            <NameCanvas strokes={item.strokes} surname={surname?.strokes} vertical={vertical} pad={0.08} />
             <div className="sheet-foot">
-              <button className={`fav ${it.fav ? "on" : ""}`} onClick={() => onFav(it.id)} aria-label="お気に入り">★</button>
-              <span className="kana">{it.kana}</span>
+              <button className={`fav ${item.fav ? "on" : ""}`} onClick={() => onFav(item.id)} aria-label="お気に入り">★</button>
+              <span className="kana">{item.kana}</span>
             </div>
+            {surname?.memo && <div className="sn-memo">姓：{surname.memo}</div>}
           </div>
         ))}
       </div>
@@ -302,15 +340,23 @@ function Compare({ items, surname, vertical, onBack, onFav }) {
   );
 }
 
+// 見比べの下に出す文字：候補のよみと、姓のメモ（太め・ひらがな など）
+function entryLabel(item, surname) {
+  const parts = [];
+  if (item.kana) parts.push(item.kana);
+  if (surname?.memo) parts.push(`（${surname.memo}）`);
+  return parts.join(" ");
+}
+
 /** 見比べを 1 枚の画像にする。 */
-function renderImage(items, surname, vertical) {
+function renderImage(entries, vertical) {
   const cellPx = 160;
-  const laid = items.map((it) => layoutName(it.strokes, surname, vertical));
+  const laid = entries.map((e) => layoutName(e.item.strokes, e.surname?.strokes, vertical));
   const maxAlong = Math.max(...laid.map((l) => l.along));
   const itemW = vertical ? cellPx * 1.5 : cellPx * (maxAlong + 0.6);
   const itemH = vertical ? cellPx * (maxAlong + 0.6) + 60 : cellPx * 1.3 + 60;
-  const cols = vertical ? Math.min(items.length, 5) : 1;
-  const rows = Math.ceil(items.length / cols);
+  const cols = vertical ? Math.min(entries.length, 6) : 1;
+  const rows = Math.ceil(entries.length / cols);
   const W = Math.round(itemW * cols + 80);
   const H = Math.round(itemH * rows + 80);
   const c = document.createElement("canvas");
@@ -330,10 +376,11 @@ function renderImage(items, surname, vertical) {
     const oy = cy + cellPx * 0.3;
     drawStrokes(ctx, l.strokes, cellPx, ox, oy);
     ctx.fillStyle = "#6b6357";
-    ctx.font = "28px 'Zen Kaku Gothic New', sans-serif";
+    ctx.font = "26px 'Zen Kaku Gothic New', sans-serif";
     ctx.textAlign = "center";
-    const label = (items[i].fav ? "★ " : "") + (items[i].kana || "");
-    ctx.fillText(label, cx + itemW / 2, cy + itemH - 24);
+    const { item, surname } = entries[i];
+    const label = (item.fav ? "★ " : "") + entryLabel(item, surname);
+    ctx.fillText(label, cx + itemW / 2, cy + itemH - 24, itemW - 8);
   });
   return new Promise((res) => c.toBlob(res, "image/png"));
 }
@@ -343,33 +390,60 @@ export default function App() {
   const [view, setView] = useState({ name: "list" }); // list | write | surname | compare
   const [selected, setSelected] = useState([]);
   const [favOnly, setFavOnly] = useState(false);
+  const [compareSurname, setCompareSurname] = useState(null); // 見比べで使う姓（id / null / "all"）
 
   useEffect(() => {
-    localStorage.setItem(STORE_KEY, JSON.stringify(store));
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(store));
+    } catch {
+      /* 保存できない環境ではそのまま */
+    }
   }, [store]);
 
   const update = (patch) => setStore((s) => ({ ...s, ...patch }));
-  const { vertical } = store;
-  const surnameStrokes = store.withSurname && store.surname ? store.surname.strokes : null;
+  const { vertical, surnames } = store;
+  const activeSurname = surnames.find((sn) => sn.id === store.activeSurname) || null;
   const settings = { pen: store.pen, size: store.size, guide: store.guide };
 
-  // 書く向きを変えたら、書きかけの画面は閉じる（保存済みの字は文字ごとに並べ直して描ける）
   const toggleFav = (id) =>
     setStore((s) => ({ ...s, items: s.items.map((it) => (it.id === id ? { ...it, fav: !it.fav } : it)) }));
   const toggleSel = (id) => setSelected((sel) => (sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]));
+  const toList = () => setView({ name: "list" });
 
   if (view.name === "surname") {
+    const editing = surnames.find((sn) => sn.id === view.id);
     return (
       <Writer
-        title="姓を書く"
-        initial={store.surname}
+        title={editing ? "姓を書き直す" : "姓を書く"}
+        initial={editing}
         vertical={vertical}
         settings={settings}
         onSettings={update}
-        onCancel={() => setView({ name: "list" })}
+        onCancel={toList}
+        deleteLabel="この姓を削除"
+        memoPlaceholder="メモ（例：太め・ひらがな）"
+        onDelete={
+          editing
+            ? () => {
+                setStore((s) => ({
+                  ...s,
+                  surnames: s.surnames.filter((sn) => sn.id !== editing.id),
+                  activeSurname: s.activeSurname === editing.id ? null : s.activeSurname,
+                }));
+                toList();
+              }
+            : null
+        }
         onSave={(v) => {
-          update({ surname: { strokes: v.strokes, kana: v.kana }, withSurname: true });
-          setView({ name: "list" });
+          const id = editing ? editing.id : newId();
+          setStore((s) => ({
+            ...s,
+            surnames: editing
+              ? s.surnames.map((sn) => (sn.id === id ? { ...sn, ...v } : sn))
+              : [...s.surnames, { id, ...v }],
+            activeSurname: id,
+          }));
+          toList();
         }}
       />
     );
@@ -384,13 +458,13 @@ export default function App() {
         vertical={vertical}
         settings={settings}
         onSettings={update}
-        onCancel={() => setView({ name: "list" })}
+        onCancel={toList}
         onDelete={
           editing
             ? () => {
                 setStore((s) => ({ ...s, items: s.items.filter((it) => it.id !== editing.id) }));
                 setSelected((sel) => sel.filter((x) => x !== editing.id));
-                setView({ name: "list" });
+                toList();
               }
             : null
         }
@@ -401,7 +475,7 @@ export default function App() {
               ? s.items.map((it) => (it.id === editing.id ? { ...it, ...v } : it))
               : [...s.items, { id: newId(), fav: false, ...v }],
           }));
-          setView({ name: "list" });
+          toList();
         }}
       />
     );
@@ -410,15 +484,21 @@ export default function App() {
   const visible = favOnly ? store.items.filter((it) => it.fav) : store.items;
 
   if (view.name === "compare") {
-    const chosen = selected.length
-      ? store.items.filter((it) => selected.includes(it.id))
-      : visible;
+    const chosen = selected.length ? store.items.filter((it) => selected.includes(it.id)) : visible;
+    const sel = compareSurname === "all" || surnames.some((sn) => sn.id === compareSurname) ? compareSurname : null;
+    // 「全部の姓」では、候補ごとに姓を変えて並べる
+    const entries =
+      sel === "all"
+        ? chosen.flatMap((item) => surnames.map((sn) => ({ key: `${item.id}-${sn.id}`, item, surname: sn })))
+        : chosen.map((item) => ({ key: item.id, item, surname: surnames.find((sn) => sn.id === sel) || null }));
     return (
       <Compare
-        items={chosen}
-        surname={surnameStrokes}
+        entries={entries}
         vertical={vertical}
-        onBack={() => setView({ name: "list" })}
+        surnames={surnames}
+        surnameSel={sel}
+        onSurname={setCompareSurname}
+        onBack={toList}
         onFav={toggleFav}
       />
     );
@@ -435,22 +515,14 @@ export default function App() {
       </header>
 
       <section className="surname-row">
-        <button className="surname-card" onClick={() => setView({ name: "surname" })}>
-          {store.surname ? (
-            <NameCanvas strokes={store.surname.strokes} vertical={false} pad={0.1} />
-          ) : (
-            <span className="placeholder">姓を書く</span>
-          )}
-        </button>
-        <label className={`check ${store.surname ? "" : "disabled"}`}>
-          <input
-            type="checkbox"
-            checked={!!store.withSurname}
-            disabled={!store.surname}
-            onChange={(e) => update({ withSurname: e.target.checked })}
-          />
-          姓をつけて並べる
-        </label>
+        <div className="row-label">つける姓</div>
+        <SurnamePicker
+          surnames={surnames}
+          value={store.activeSurname && activeSurname ? store.activeSurname : null}
+          onChange={(id) => update({ activeSurname: id })}
+          onEdit={(id) => setView({ name: "surname", id })}
+          onAdd={() => setView({ name: "surname" })}
+        />
       </section>
 
       <div className="filter">
@@ -463,14 +535,14 @@ export default function App() {
       {store.items.length === 0 ? (
         <div className="empty">
           <p>名前の候補を手書きで書いて、<br />並べて見比べられます。</p>
-          <p className="sub">指でもペンでも書けます。書いた字はこの端末のブラウザに保存されます。</p>
+          <p className="sub">姓は太さやひらがななど、いくつでも書いておけます。書いた字はこの端末のブラウザに保存されます。</p>
         </div>
       ) : (
         <div className={`grid ${vertical ? "v" : "h"}`}>
           {visible.map((it) => (
             <div key={it.id} className={`card ${selected.includes(it.id) ? "sel" : ""}`}>
               <button className="card-body" onClick={() => toggleSel(it.id)} aria-pressed={selected.includes(it.id)}>
-                <NameCanvas strokes={it.strokes} surname={surnameStrokes} vertical={vertical} />
+                <NameCanvas strokes={it.strokes} surname={activeSurname?.strokes} vertical={vertical} />
                 {selected.includes(it.id) && <span className="sel-mark">{selected.indexOf(it.id) + 1}</span>}
               </button>
               <div className="card-foot">
@@ -489,7 +561,10 @@ export default function App() {
         <button
           className="big"
           disabled={(selected.length || visible.length) < 1}
-          onClick={() => setView({ name: "compare" })}
+          onClick={() => {
+            setCompareSurname(activeSurname ? activeSurname.id : null);
+            setView({ name: "compare" });
+          }}
         >
           {selected.length ? `選んだ${selected.length}つを見比べ` : "全部を見比べ"}
         </button>
